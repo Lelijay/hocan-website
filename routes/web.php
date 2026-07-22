@@ -1,6 +1,18 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MpesaController;
+use App\Http\Controllers\PaystackController;
+
+Route::post('/paystack/initialize', [PaystackController::class, 'initialize'])
+    ->middleware('throttle:6,1')
+    ->name('paystack.initialize');
+
+Route::get('/paystack/callback', [PaystackController::class, 'callback'])
+    ->name('paystack.callback');
+
+Route::post('/paystack/webhook', [PaystackController::class, 'webhook'])
+    ->name('paystack.webhook');
 
 Route::get('/', function () {
     return view('welcome');
@@ -51,3 +63,14 @@ Route::post('/donations/donation-form', function () {
 
     return back()->with('status', 'Thank you for supporting HOCAN. We will follow up with donation instructions.');
 });
+// routes/web.php
+Route::post('/mpesa/stkpush', [MpesaController::class, 'stkPush'])
+    ->middleware('throttle:6,1') // rate limit: 6 attempts per minute per IP
+    ->name('mpesa.stkpush');
+
+Route::get('/mpesa/status/{donation}', [MpesaController::class, 'status'])
+    ->name('mpesa.status');
+
+// Callback must be exempt from CSRF (Safaricom can't send a CSRF token)
+Route::post('/mpesa/callback', [MpesaController::class, 'callback'])
+    ->name('mpesa.callback');

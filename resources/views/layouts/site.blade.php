@@ -152,6 +152,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="topbar">
         <div class="topbar-inner">
@@ -232,5 +233,6 @@
             <div class="copyright">Copyright &copy; {{ date('Y') }} HOCAN. All rights reserved.</div>
         </div>
     </footer>
+    <script src="https://js.paystack.co/v1/inline.js"></script>
 </body>
 </html>

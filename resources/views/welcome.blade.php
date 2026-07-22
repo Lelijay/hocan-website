@@ -489,13 +489,58 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
             font-size: 1.03rem;
             line-height: 1.8;
         }
-
+        .section-inner{
+    max-width:1200px;
+    margin:auto;
+    padding:0 30px;
+}
         .split {
-            display: grid;
-            grid-template-columns: 0.9fr 1.1fr;
-            gap: 54px;
-            align-items: center;
-        }
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 54px;
+    align-items: center;
+}
+.split {
+    grid-template-columns: 1.15fr 1fr; /* photos get more room now */
+}
+
+.photo-stack-wrap {
+    position: relative;
+}
+
+.photo-stack img:first-child {
+    aspect-ratio: 3 / 4;
+}
+
+.photo-stack img:last-child {
+    aspect-ratio: 1 / 1.3;
+    margin-bottom: 0;
+}
+
+.stat-badge {
+    position: absolute;
+    bottom: -24px;
+    left: 24px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 22px;
+    box-shadow: 0 16px 34px rgba(96, 54, 166, 0.18);
+}
+
+.stat-badge strong {
+    display: block;
+    color: var(--purple-700);
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+.stat-badge span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
 
         .photo-stack {
             display: grid;
@@ -910,7 +955,7 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
     <main>
         {{-- <section class="hero">
             <div class="hero-inner">
-                <div class="eyebrow">Girl-centered child protection in Nakuru County</div>
+                <div class="eyebrow">HOCAN Child Protection</div>
                 <h1>Protecting girls. Restoring dignity. Rebuilding futures.</h1>
                 <p>
                     Hosanna Child Advocacy Network rescues and protects girls and adolescents affected by SGBV,
@@ -951,12 +996,12 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
     <div class="slide-bg"></div>
 
     <div class="hero-inner">
-        <div class="eyebrow">Girl-Centered Child Protection</div>
+        <div class="eyebrow">HOCAN Child Protection</div>
 
         <h1>
-            Protecting girls.<br>
+            Protecting Girls and Young Women.<br>
             Restoring dignity.<br>
-            Rebuilding futures.
+            Rebuilding Hope & Future.
         </h1>
 
         <p>
@@ -989,7 +1034,7 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
         </h1>
 
         <p>
-            We help vulnerable girls remain in school, access educational opportunities,
+            We help Survivors of SGBV remain in school, access educational opportunities,
             and regain confidence to pursue their dreams.
         </p>
 
@@ -1005,7 +1050,7 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
     <div class="slide-bg"></div>
 
     <div class="hero-inner">
-        <div class="eyebrow">Community Outreach</div>
+        <div class="eyebrow">Positive Parenting & Community Outreach</div>
 
         <h1>
             Communities united<br>
@@ -1014,7 +1059,7 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
         </h1>
 
         <p>
-            Through awareness campaigns, parenting programs, and school engagement,
+            Through awareness campaigns, positive parenting programs, and school engagement,
             we empower communities to safeguard children.
         </p>
 
@@ -1029,16 +1074,17 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
     <div class="slide-bg"></div>
 
     <div class="hero-inner">
-        <div class="eyebrow">Safe Shelter</div>
+        <div class="eyebrow">HOCAN Safe Shelter</div>
 
         <h1>
             A safe place today.<br>
-            A brighter tomorrow.
+            A brighter tomorrow. <br>
+            Protect Her Today, Empower Her Tomorrow.
         </h1>
 
         <p>
-            Our rescue centre provides protection, care, counseling, and a secure
-            environment for girls escaping violence and abuse.
+            Our rescue centre provides protection, care, counseling, legal support and a secure
+            environment for survivors escaping violence and abuse.
         </p>
 
         <div class="hero-actions">
@@ -1060,8 +1106,7 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
         </h1>
 
         <p>
-            We equip women and caregivers with practical skills,
-            economic opportunities, and support systems that create lasting change.
+            Empowering Women and Caregivers with practical skills and economic opportunities to achieve se;f-resilience and lasting impact.
         </p>
 
         <div class="hero-actions">
@@ -1111,28 +1156,42 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
 
 </section>
 
-        <section>
-            <div class="section-inner split">
-                <div class="photo-stack">
-                    <img src="https://images.unsplash.com/photo-1594708767771-a7502209ff51?auto=format&fit=crop&w=900&q=80" alt="Young girls smiling together">
-                    <img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80" alt="A girl child holding books">
-                </div>
-                <div>
-                    <div class="section-kicker">About HOCAN</div>
-                    <h2 class="section-title">A girl-centered organization built around protection, healing, and dignity.</h2>
-                    <p class="section-copy">
-                        HOCAN is a registered Community-Based Organization based in Nakuru County, Kenya.
-                        The organization works with girls, adolescents, families, schools, and communities
-                        to prevent SGBV, protect survivors, and restore confidence after trauma.
-                    </p>
-                    <ul class="pill-list">
-                        <li><span class="check">✓</span><span>Safe and supportive shelter for girls and survivors of SGBV.</span></li>
-                        <li><span class="check">✓</span><span>Education support that helps young survivors continue learning and rebuild confidence.</span></li>
-                        <li><span class="check">✓</span><span>Community outreach that teaches child rights, prevention, parenting, and shared responsibility.</span></li>
-                    </ul>
-                </div>
+       <section>
+    <div class="section-inner split">
+        <div class="photo-stack-wrap">
+            <div class="photo-stack">
+                <img src="{{ asset('images/smiles.jpg') }}" alt="HOCAN children">
+                <img src="{{ asset('images/beautifulgirl.jpg') }}" alt="HOCAN community">
             </div>
-        </section>
+            <div class="stat-badge">
+                <strong>500+</strong>
+                <span>Girls supported since founding</span>
+            </div>
+        </div>
+
+        <div>
+            <div class="section-kicker">About HOCAN</div>
+            <h2 class="section-title">A girl-centered organization built around protection, healing, and dignity.</h2>
+
+            <p class="section-copy">
+                Hosanna Child Advocacy Network (HOCAN) is a registered Community-Based
+                Organization in Nakuru County, Kenya, committed to safeguarding children
+                and adolescents affected by Sexual and Gender-Based Violence (SGBV).
+            </p>
+            <p class="section-copy">
+                We rescue and protect survivors, offer safe shelter, and walk with them
+                through healing and justice — while educating families and communities
+                on prevention and children's rights.
+            </p>
+
+            <ul class="pill-list">
+                <li><span class="check">✓</span><span>Safe and supportive shelter for girls and survivors of SGBV.</span></li>
+                <li><span class="check">✓</span><span>Education support that helps young survivors continue learning and rebuild confidence.</span></li>
+                <li><span class="check">✓</span><span>Community outreach that teaches child rights, prevention, parenting, and shared responsibility.</span></li>
+            </ul>
+        </div>
+    </div>
+</section>
 
         <section class="programs">
             <div class="section-inner">
