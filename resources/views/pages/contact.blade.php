@@ -17,7 +17,7 @@
                 <div class="section-kicker">HOCAN Country Office</div>
                 <h2 class="section-title">Nakuru, Kenya</h2>
                 <p class="section-copy">
-                    Telephone: +254 723 410108<br>
+                    Telephone: +254 720 550 035<br>
                     Email: info@hocan.org<br>
                     KFA HQ Building, First Floor Room 12<br>
                     P.O. Box 13200-20100<br>
@@ -39,13 +39,15 @@
                     <p class="section-copy" style="padding: 12px 14px; background: var(--blue-100); border-radius: 6px;">{{ session('status') }}</p>
                 @endif
                 <form class="contact-form" method="post" action="{{ url('/contact') }}">
-                    @csrf
-                    <input type="text" name="name" placeholder="Your name">
-                    <input type="email" name="email" placeholder="Email address">
-                    <input type="text" name="subject" placeholder="Subject">
-                    <textarea name="message" placeholder="How can HOCAN help?"></textarea>
-                    <button class="button button-primary" type="submit">Send Message</button>
-                </form>
+    @csrf
+    
+    <input type="text" name="name" placeholder="Your name" required>
+    <input type="email" name="email" placeholder="Email address" required>
+    <input type="text" name="subject" placeholder="Subject" required>
+    <textarea name="message" placeholder="Type here" required></textarea>
+    
+    <button class="button button-primary" type="submit">Send Message</button>
+</form>
             </div>
         </div>
     </section>

@@ -61,19 +61,40 @@
         </div>
     </section>
 
-    <section id="ceo" class="soft-section">
-        <div class="section-inner split">
-            <div>
-                <div class="section-kicker">Leadership</div>
-                <h2 class="section-title">A Word From The CEO</h2>
+    <section id="ceo" class="soft-section ceo-inspo-section">
+    <div class="section-inner">
+        <div class="section-kicker">Leadership</div>
+        <h2 class="section-title">A Word From The CEO</h2>
+
+        <div class="ceo-inspo-container">
+            <!-- Left Portrait Container -->
+            <div class="ceo-portrait-box">
+                <img src="{{ asset('images/ceo.jpg') }}" alt="HOCAN CEO" class="ceo-portrait-img">
             </div>
-            <div class="feature-box">
-                <p class="section-copy">
-                    This section is ready for the CEO’s full message. For now, it can hold a short leadership note focused on HOCAN’s commitment
-                    to rescue, protection, education, survivor dignity, and community transformation.
-                </p>
-                <a class="button button-dark" href="{{ url('/contact') }}">Contact HOCAN</a>
+
+            <!-- Right Quote Container with Background Watermark -->
+            <div class="ceo-quote-wrapper">
+                <!-- Watermark Quote Icon in Background -->
+                <div class="quote-watermark" aria-hidden="true">“</div>
+
+                <!-- Top Quote Icon -->
+                <div class="quote-mark-icon">“</div>
+
+                <!-- Main Bold Quote -->
+                <blockquote class="ceo-bold-quote">
+                    Every child deserves a voice, a safe place to grow, and an opportunity to thrive. Protecting their dignity isn’t just our mission—it is how we rebuild the future of our community.
+                </blockquote>
+
+                <!-- CEO Name & Action -->
+                <div class="ceo-footer">
+                    <div>
+                        <h4 class="ceo-author-name">Executive Director & CEO</h4>
+                        <p class="ceo-author-org">Hosanna Child Advocacy Network</p>
+                    </div>
+                    <a class="button button-primary" href="{{ url('/contact') }}">Get in Touch</a>
+                </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 @endsection

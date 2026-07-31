@@ -3,23 +3,30 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\PaystackController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\ContactController;
+use App\Models\News;
 
-Route::post('/paystack/initialize', [PaystackController::class, 'initialize'])
-    ->middleware('throttle:6,1')
-    ->name('paystack.initialize');
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+*/
 
-Route::get('/paystack/callback', [PaystackController::class, 'callback'])
-    ->name('paystack.callback');
-
-Route::post('/paystack/webhook', [PaystackController::class, 'webhook'])
-    ->name('paystack.webhook');
-
+// Homepage
 Route::get('/', function () {
-    return view('welcome');
+    $latestNews = News::where('published_at', '<=', now())
+        ->orderBy('published_at', 'desc')
+        ->take(3)
+        ->get();
+
+    return view('welcome', compact('latestNews'));
 });
 
+// About
 Route::view('/about', 'pages.about');
 
+// Projects
 Route::get('/projects', function () {
     return view('pages.projects', [
         'projects' => config('hocan.projects'),
@@ -37,21 +44,16 @@ Route::get('/projects/{slug}', function (string $slug) {
     ]);
 });
 
-Route::view('/news', 'pages.news');
-Route::view('/contact', 'pages.contact');
+// News Routes (Handled by NewsController)
+Route::get('/news', [NewsController::class, 'index'])->name('news.index');
+Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
+
+// Contact Page Routes
+Route::view('/contact', 'pages.contact')->name('contact.show');
+Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
+
+// Donations
 Route::view('/donations/donation-form', 'pages.donate');
-
-Route::post('/contact', function () {
-    request()->validate([
-        'name' => ['required', 'string', 'max:120'],
-        'email' => ['required', 'email', 'max:160'],
-        'subject' => ['required', 'string', 'max:180'],
-        'message' => ['required', 'string', 'max:2000'],
-    ]);
-
-    return back()->with('status', 'Thank you. Your message has been received by HOCAN.');
-});
-
 Route::post('/donations/donation-form', function () {
     request()->validate([
         'name' => ['required', 'string', 'max:120'],
@@ -63,14 +65,25 @@ Route::post('/donations/donation-form', function () {
 
     return back()->with('status', 'Thank you for supporting HOCAN. We will follow up with donation instructions.');
 });
-// routes/web.php
+
+// Payment Gateways (Paystack)
+Route::post('/paystack/initialize', [PaystackController::class, 'initialize'])
+    ->middleware('throttle:6,1')
+    ->name('paystack.initialize');
+
+Route::get('/paystack/callback', [PaystackController::class, 'callback'])
+    ->name('paystack.callback');
+
+Route::post('/paystack/webhook', [PaystackController::class, 'webhook'])
+    ->name('paystack.webhook');
+
+// Payment Gateways (Mpesa)
 Route::post('/mpesa/stkpush', [MpesaController::class, 'stkPush'])
-    ->middleware('throttle:6,1') // rate limit: 6 attempts per minute per IP
+    ->middleware('throttle:6,1')
     ->name('mpesa.stkpush');
 
 Route::get('/mpesa/status/{donation}', [MpesaController::class, 'status'])
     ->name('mpesa.status');
 
-// Callback must be exempt from CSRF (Safaricom can't send a CSRF token)
 Route::post('/mpesa/callback', [MpesaController::class, 'callback'])
     ->name('mpesa.callback');

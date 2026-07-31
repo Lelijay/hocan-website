@@ -3,355 +3,486 @@
 @section('title', 'Donation Form | HOCAN')
 
 @section('content')
-    <section class="page-hero">
-        <div class="section-inner">
-            <div class="crumb">Donate</div>
-            <h1>Help protect a girl today and rebuild a future tomorrow.</h1>
-            <p>Your giving strengthens rescue, shelter, education support, survivor care, and community outreach in Nakuru County.</p>
-        </div>
-    </section>
-
-    <section>
-        <div class="section-inner" style="max-width: 640px;">
-            <div class="give-card" id="give-card">
-                <div id="status-banner" class="give-status" style="display:none;"></div>
-
-                <div class="method-tabs">
-                    <button type="button" class="method-tab active" data-method="mpesa">
-                        <span class="method-icon">📱</span> M-Pesa
-                    </button>
-                    <button type="button" class="method-tab" data-method="paystack">
-                        <span class="method-icon">💳</span> Card / Bank
-                    </button>
+    <!-- Hero Section with Floating Widget Design -->
+    <section class="give-hero-section"style="background-image: linear-gradient(135deg, rgba(33, 17, 50, 0.70), rgba(20, 8, 35, 0.85)), url('{{ asset('images/paymentbg1.jpg') }}'); background-size: cover; background-position: center;">
+        <div class="give-hero-overlay"></div>
+        <div class="section-inner give-hero-container">
+            <!-- Left Headline Text -->
+            <div class="give-hero-content">
+                <div class="crumb-pill">Donate & Support</div>
+                <h1 class="give-hero-title">Help protect a girl today and rebuild a future tomorrow.</h1>
+                <p class="give-hero-subtitle">
+                    Your giving strengthens rescue, shelter, education support, survivor care, and community outreach in Nakuru County.
+                </p>
+                
+                <div class="give-trust-badges">
+                    <div class="trust-badge-item">
+                        <span class="trust-icon">🔒</span> Secure Payment
+                    </div>
+                    <div class="trust-badge-item">
+                        <span class="trust-icon">⚡</span> Instant M-Pesa & Card
+                    </div>
                 </div>
+            </div>
 
-                <!-- M-Pesa form (unchanged) -->
-                <form id="donation-form" class="give-form">
-                    @csrf
-                    <label class="give-label">Amount (KES)</label>
-                    <div class="give-amount-row">
-                        <span class="give-currency">KES</span>
-                        <input type="number" name="amount" id="amount-input" class="give-amount-input" placeholder="0" min="10" required>
+            <!-- Right Floating Widget Container -->
+            <div class="give-widget-wrapper">
+                <div class="give-card" id="give-card">
+                    <div id="status-banner" class="give-status" style="display:none;"></div>
+
+                    <div class="method-tabs">
+                        <button type="button" class="method-tab active" data-method="mpesa">
+    <img src="{{ asset('images/mpesa.jpg') }}" alt="M-Pesa" class="method-logo">
+</button>
+                        <button type="button" class="method-tab" data-method="card">
+    <img src="{{ asset('images/card2.jpg') }}" alt="Card / Bank" class="method-logo">
+</button>
                     </div>
-                    <div class="give-amount-quick">
-                        <button type="button" class="amount-chip" data-amount="1000">1,000</button>
-                        <button type="button" class="amount-chip" data-amount="2500">2,500</button>
-                        <button type="button" class="amount-chip" data-amount="5000">5,000</button>
-                        <button type="button" class="amount-chip" data-amount="10000">10,000</button>
-                    </div>
 
-                    <label class="give-label" style="margin-top: 22px;">Fund</label>
-                    <select name="purpose" class="give-select">
-                        <option value="Where it is needed most" selected>Where it is needed most</option>
-                        <option>Emergency shelter</option>
-                        <option>Education support</option>
-                        <option>SGBV Rescue Centre</option>
-                        <option>Community outreach</option>
-                    </select>
-
-                    <div class="give-divider"></div>
-
-                    <label class="give-label">Your details</label>
-                    <input type="text" name="name" class="give-input" placeholder="Full name">
-                    <input type="email" name="email" class="give-input" placeholder="Email address">
-                    <input type="tel" name="phone" class="give-input" placeholder="M-Pesa phone, e.g. 07XXXXXXXX" required>
-                    <textarea name="note" class="give-input" placeholder="Optional note" rows="2"></textarea>
-
-                    <button class="button button-primary give-submit" type="submit" id="donate-btn">Donate via M-Pesa</button>
-                    <p class="give-footnote">You'll receive an M-Pesa prompt on your phone to complete this gift.</p>
-                </form>
-
-                <!-- Paystack wizard (new) -->
-                <div id="paystack-wizard" style="display:none;">
-
-                    <div class="wizard-step" id="step-amount">
-                        <h3 class="wizard-title">Choose Amount</h3>
-                        <p class="wizard-copy">How much would you like to donate? Your gift goes directly to supporting HOCAN's mission.</p>
-
+                    <!-- M-Pesa form -->
+                    <form id="donation-form" class="give-form">
+                        @csrf
+                        <label class="give-label">Amount (KES)</label>
                         <div class="give-amount-row">
                             <span class="give-currency">KES</span>
-                            <input type="number" id="ps-amount-input" class="give-amount-input" placeholder="0" min="10">
+                            <input type="number" name="amount" id="amount-input" class="give-amount-input" placeholder="0" min="10" required>
                         </div>
-
                         <div class="give-amount-quick">
-                            <button type="button" class="amount-chip ps-chip" data-amount="1000">1,000</button>
-                            <button type="button" class="amount-chip ps-chip" data-amount="2500">2,500</button>
-                            <button type="button" class="amount-chip ps-chip" data-amount="5000">5,000</button>
-                            <button type="button" class="amount-chip ps-chip" data-amount="10000">10,000</button>
+                            <button type="button" class="amount-chip" data-amount="1000">1,000</button>
+                            <button type="button" class="amount-chip" data-amount="2500">2,500</button>
+                            <button type="button" class="amount-chip" data-amount="5000">5,000</button>
+                            <button type="button" class="amount-chip" data-amount="10000">10,000</button>
                         </div>
 
-                        <button type="button" class="button button-primary give-submit" id="to-step-info">Continue →</button>
-                    </div>
-
-                    <div class="wizard-step" id="step-info" style="display:none;">
-                        <button type="button" class="wizard-back" id="back-to-amount">← Back</button>
-                        <h3 class="wizard-title">Add Your Information</h3>
-                        <p class="wizard-copy">We'll never share this information with anyone.</p>
-
-                        <input type="text" id="ps-name-input" class="give-input" placeholder="Full name">
-                        <input type="email" id="ps-email-input" class="give-input" placeholder="Email address *" required>
-                        <select id="ps-purpose-input" class="give-select">
+                        <label class="give-label" style="margin-top: 20px;">Fund</label>
+                        <select name="purpose" class="give-select">
                             <option value="Where it is needed most" selected>Where it is needed most</option>
                             <option>Emergency shelter</option>
                             <option>Education support</option>
                             <option>SGBV Rescue Centre</option>
                             <option>Community outreach</option>
                         </select>
-                        <textarea id="ps-note-input" class="give-input" placeholder="Optional note" rows="2"></textarea>
 
-                        <div class="wizard-summary">
-                            <div class="wizard-summary-row">
-                                <span>Payment Amount</span>
-                                <strong id="summary-amount">KES 0</strong>
+                        <div class="give-divider"></div>
+
+                        <label class="give-label">Your details</label>
+                        <input type="text" name="name" class="give-input" placeholder="Full name">
+                        <input type="email" name="email" class="give-input" placeholder="Email address">
+                        <input type="tel" name="phone" class="give-input" placeholder="M-Pesa phone, e.g. 07XXXXXXXX" required>
+                        <textarea name="note" class="give-input" placeholder="Optional note" rows="2"></textarea>
+
+                        <button class="button button-accent give-submit-btn" type="submit" id="donate-btn">Donate via M-Pesa</button>
+                        <p class="give-footnote">You'll receive an M-Pesa prompt on your phone to complete this gift.</p>
+                    </form>
+
+                    <!-- Paystack wizard -->
+                    <div id="paystack-wizard" style="display:none;">
+                        <div class="wizard-step" id="step-amount">
+                            <h3 class="wizard-title">Choose Amount</h3>
+                            <p class="wizard-copy">How much would you like to donate?</p>
+
+                            <div class="give-amount-row">
+                                <span class="give-currency">KES</span>
+                                <input type="number" id="ps-amount-input" class="give-amount-input" placeholder="0" min="10">
                             </div>
+
+                            <div class="give-amount-quick">
+                                <button type="button" class="amount-chip ps-chip" data-amount="1000">1,000</button>
+                                <button type="button" class="amount-chip ps-chip" data-amount="2500">2,500</button>
+                                <button type="button" class="amount-chip ps-chip" data-amount="5000">5,000</button>
+                                <button type="button" class="amount-chip ps-chip" data-amount="10000">10,000</button>
+                            </div>
+
+                            <button type="button" class="button button-accent give-submit-btn" id="to-step-info">Continue →</button>
                         </div>
 
-                        <button type="button" class="button button-primary give-submit" id="ps-donate-btn">Donate Now →</button>
-                        <p class="give-footnote">You'll be securely redirected to enter your card details.</p>
+                        <div class="wizard-step" id="step-info" style="display:none;">
+                            <button type="button" class="wizard-back" id="back-to-amount">← Back</button>
+                            <h3 class="wizard-title">Add Your Information</h3>
+                            <p class="wizard-copy">We'll never share this information with anyone.</p>
+
+                            <input type="text" id="ps-name-input" class="give-input" placeholder="Full name">
+                            <input type="email" id="ps-email-input" class="give-input" placeholder="Email address *" required>
+                            <select id="ps-purpose-input" class="give-select">
+                                <option value="Where it is needed most" selected>Where it is needed most</option>
+                                <option>Emergency shelter</option>
+                                <option>Education support</option>
+                                <option>SGBV Rescue Centre</option>
+                                <option>Community outreach</option>
+                            </select>
+                            <textarea id="ps-note-input" class="give-input" placeholder="Optional note" rows="2"></textarea>
+
+                            <div class="wizard-summary">
+                                <div class="wizard-summary-row">
+                                    <span>Payment Amount</span>
+                                    <strong id="summary-amount">KES 0</strong>
+                                </div>
+                            </div>
+
+                            <button type="button" class="button button-accent give-submit-btn" id="ps-donate-btn">Donate Now →</button>
+                            <p class="give-footnote">You'll be securely redirected to enter your card details.</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- Step Process Bar (Inspiration Section 2) -->
+    <section class="process-section">
+        <div class="section-inner">
+            <h2 class="section-center-heading">How Your Support Works</h2>
+            <div class="process-steps-grid">
+                <div class="process-step">
+                    <div class="step-icon-circle">1</div>
+                    <h4>Choose Amount</h4>
+                    <p>Select your contribution level or custom amount.</p>
+                </div>
+                <div class="step-arrow">→</div>
+                <div class="process-step">
+                    <div class="step-icon-circle">2</div>
+                    <h4>Select Fund</h4>
+                    <p>Direct your impact to emergency rescue or education.</p>
+                </div>
+                <div class="step-arrow">→</div>
+                <div class="process-step">
+                    <div class="step-icon-circle">3</div>
+                    <h4>Instant Transfer</h4>
+                    <p>Complete seamlessly via M-Pesa or Card checkout.</p>
+                </div>
+                <div class="step-arrow">→</div>
+                <div class="process-step">
+                    <div class="step-icon-circle">4</div>
+                    <h4>Direct Impact</h4>
+                    <p>Funds immediately support shelter and survivor care.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2x2 Feature Grid (Inspiration Section 3) -->
+    <section class="feature-cards-section">
+        <div class="section-inner">
+            <div class="feature-grid">
+                <div class="feature-card card-pastel-purple">
+                    <div class="card-tag">Emergency Shelter</div>
+                    <h3>Safe Refuge & Immediate Care</h3>
+                    <p>Provides emergency lodging, healthcare, and psychological support for survivors of SGBV.</p>
+                </div>
+                <div class="feature-card card-pastel-green">
+                    <div class="card-tag">Education Support</div>
+                    <h3>Schooling & Skills Development</h3>
+                    <p>Ensures vulnerable children remain in school with uniforms, tuition support, and learning material.</p>
+                </div>
+                <div class="feature-card card-pastel-green">
+                    <div class="card-tag">Survivor Care</div>
+                    <h3>Holistic Rehabilitation</h3>
+                    <p>Long-term legal aid, trauma counseling, and reintegration programs for children in need.</p>
+                </div>
+                <div class="feature-card card-pastel-purple">
+                    <div class="card-tag">Community Outreach</div>
+                    <h3>Advocacy & Prevention</h3>
+                    <p>Grassroots sensitization campaigns to eradicate violence and empower families in Nakuru.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <style>
-        .give-card {
-            background: white;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            box-shadow: 0 18px 38px rgba(96, 54, 166, 0.1);
-            padding: 32px;
+        /* Modern Hero Styling with Dark/Image Background */
+        .give-hero-section {
+            position: relative;
+            background: linear-gradient(135deg, #1e1035 0%, #311554 100%), url('/images/hero-bg.jpg') center/cover no-repeat;
+            padding: 80px 0;
+            color: #ffffff;
+            overflow: hidden;
         }
 
-        .give-status {
-            padding: 12px 14px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            font-weight: 600;
-        }
-
-        .method-tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 26px;
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 4px;
-            background: var(--soft);
-        }
-
-        .method-tab {
-            flex: 1;
-            display: flex;
+        .give-hero-container {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 50px;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 10px;
-            border: 0;
-            border-radius: 7px;
-            background: transparent;
-            font-weight: 750;
-            font-size: 0.95rem;
-            color: var(--muted);
-            cursor: pointer;
-            transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
         }
 
-        .method-tab.active {
-            background: white;
-            color: var(--purple-950);
-            box-shadow: 0 6px 14px rgba(96, 54, 166, 0.14);
-        }
-
-        .method-icon {
-            font-size: 1.05rem;
-        }
-
-        .give-label {
-            display: block;
+        .crumb-pill {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border-radius: 99px;
             font-size: 0.82rem;
-            font-weight: 750;
+            font-weight: 700;
+            letter-spacing: 0.05em;
             text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 10px;
-        }
-
-        .give-amount-row {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 14px 16px;
-            background: var(--soft);
-        }
-
-        .give-currency {
-            font-weight: 700;
-            color: var(--muted);
-        }
-
-        .give-amount-input {
-            border: 0;
-            background: transparent;
-            font-size: 2.2rem;
-            font-weight: 800;
-            color: var(--purple-950);
-            width: 100%;
-            outline: none;
-        }
-
-        .give-amount-quick {
-            display: flex;
-            gap: 8px;
-            margin-top: 12px;
-            flex-wrap: wrap;
-        }
-
-        .amount-chip {
-            border: 1px solid var(--line);
-            background: white;
-            border-radius: 999px;
-            padding: 8px 16px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            color: var(--purple-700);
-            cursor: pointer;
-            transition: background 150ms ease, color 150ms ease;
-        }
-
-        .amount-chip:hover,
-        .amount-chip.active {
-            background: var(--purple-700);
-            color: white;
-            border-color: var(--purple-700);
-        }
-
-        .give-select,
-        .give-input {
-            width: 100%;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 12px 14px;
-            font-size: 0.98rem;
-            font-family: inherit;
-            margin-bottom: 12px;
-            background: white;
-            color: var(--ink);
-        }
-
-        .give-divider {
-            border-top: 1px solid var(--line);
-            margin: 22px 0 18px;
-        }
-
-        .give-submit {
-            width: 100%;
-            margin-top: 8px;
-            min-height: 52px;
-            font-size: 1.02rem;
-        }
-
-        .give-footnote {
-            text-align: center;
-            color: var(--muted);
-            font-size: 0.85rem;
-            margin: 14px 0 0;
-        }
-
-        .wizard-title {
-            color: var(--purple-950);
-            font-size: 1.3rem;
-            margin: 0 0 8px;
-            text-align: center;
-        }
-
-        .wizard-copy {
-            color: var(--muted);
-            text-align: center;
-            font-size: 0.9rem;
-            margin: 0 0 22px;
-        }
-
-        .wizard-back {
-            background: none;
-            border: 0;
-            color: var(--purple-700);
-            font-weight: 700;
-            cursor: pointer;
-            margin-bottom: 14px;
-            padding: 0;
-        }
-
-        .wizard-summary {
-            background: var(--soft);
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 14px 16px;
-            margin: 18px 0;
-        }
-
-        .wizard-summary-row {
-            display: flex;
-            justify-content: space-between;
-            font-weight: 700;
-            color: var(--purple-950);
-        }
-
-        .success-state {
-            text-align: center;
-            padding: 20px 10px;
-        }
-
-        .success-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 64px;
-            height: 64px;
-            border-radius: 999px;
-            background: #e6f9ec;
-            color: #1a9d54;
-            font-size: 2rem;
-            font-weight: 900;
             margin-bottom: 20px;
         }
 
-        .success-title {
-            color: var(--purple-950);
-            font-size: 1.7rem;
-            margin: 0 0 12px;
+        .give-hero-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
         }
 
-        .success-copy {
-            color: var(--muted);
-            line-height: 1.7;
-            max-width: 420px;
-            margin: 0 auto 24px;
-        }
-
-        .success-receipt {
-            display: inline-flex;
-            flex-direction: column;
-            gap: 4px;
-            background: var(--soft);
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 14px 24px;
-            margin-bottom: 28px;
-        }
-
-        .success-receipt span {
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            color: var(--muted);
-            font-weight: 700;
-        }
-
-        .success-receipt strong {
-            color: var(--purple-700);
+        .give-hero-subtitle {
             font-size: 1.1rem;
-            letter-spacing: 0.02em;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 30px;
+        }
+
+        .give-trust-badges {
+            display: flex;
+            gap: 20px;
+        }
+
+        .trust-badge-item {
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 14px;
+            border-radius: 8px;
+        }
+
+        /* Floating Widget Card */
+        .give-card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+            padding: 32px;
+            color: #1f2937;
+        }
+
+        .give-submit-btn {
+            width: 100%;
+            margin-top: 12px;
+            min-height: 52px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            background: #10b981; /* Vibrant green accent like the reference */
+            color: #ffffff;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 150ms ease, background 150ms ease;
+        }
+
+        .give-submit-btn:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        /* Process Steps Bar */
+        .process-section {
+            padding: 70px 0;
+            background: #f9fafb;
+        }
+
+        .section-center-heading {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 45px;
+            color: #111827;
+        }
+
+        .process-steps-grid {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .process-step {
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-icon-circle {
+            width: 50px;
+            height: 50px;
+            background: #10b981;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin: 0 auto 16px;
+        }
+
+        .process-step h4 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin: 0 0 6px;
+            color: #111827;
+        }
+
+        .process-step p {
+            font-size: 0.88rem;
+            color: #6b7280;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .step-arrow {
+            font-size: 1.5rem;
+            color: #d1d5db;
+            font-weight: 300;
+        }
+
+        /* Feature Cards 2x2 Grid */
+        .feature-cards-section {
+            padding: 70px 0;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .feature-card {
+            padding: 32px;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .card-pastel-purple {
+            background: #f5f3ff;
+        }
+
+        .card-pastel-green {
+            background: #ecfdf5;
+        }
+
+        .card-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #4b5563;
+            margin-bottom: 12px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #111827;
+            margin: 0 0 10px;
+        }
+
+        .feature-card p {
+            font-size: 0.95rem;
+            color: #4b5563;
+            margin: 0;
+            line-height: 1.5;
+        }
+        .method-logo {
+    height: 24px;
+    width: auto;
+    object-fit: contain;
+    display: inline-block;
+    vertical-align: middle;
+    border-radius: 4px;
+}
+.hero-section {
+    /* Stack a dark purple gradient over the background image */
+    background-image: 
+        linear-gradient(
+            135deg, 
+            rgba(33, 17, 50, 0.92), 
+            rgba(20, 8, 35, 0.95)
+        ), 
+        url('/images/paymentbg.jpg');
+    
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    
+    /* Spacing & layout */
+    width: 100%;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+/* Optional: adjusts active state padding if needed */
+.method-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+}
+/* Container adjustments for both image tabs */
+.method-tab[data-method="mpesa"],
+.method-tab[data-method="card"] {
+    padding: 0;
+    overflow: hidden; /* Clips the zoomed image within rounded corners */
+    height: 48px;
+    position: relative;
+}
+
+/* Image behavior & smooth transition setup */
+.method-tab[data-method="mpesa"] .method-logo,
+.method-tab[data-method="card"] .method-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Fills entire button area */
+    display: block;
+    border-radius: 6px;
+    transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Smooth zoom effect on hover for both */
+.method-tab[data-method="mpesa"]:hover .method-logo,
+.method-tab[data-method="card"]:hover .method-logo {
+    transform: scale(1.08);
+}
+
+/* Slight press response on click */
+.method-tab[data-method="mpesa"]:active .method-logo,
+.method-tab[data-method="card"]:active .method-logo {
+    transform: scale(1.02);
+}
+
+        /* Standard Form Element Overrides */
+        .give-status { padding: 12px 14px; border-radius: 6px; margin-bottom: 20px; font-weight: 600; }
+        .method-tabs { display: flex; gap: 8px; margin-bottom: 24px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 4px; background: #f9fafb; }
+        .method-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; border: 0; border-radius: 7px; background: transparent; font-weight: 700; font-size: 0.95rem; color: #6b7280; cursor: pointer; }
+        .method-tab.active { background: #ffffff; color: #111827; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+        .give-label { display: block; font-size: 0.8rem; font-weight: 750; text-transform: uppercase; color: #6b7280; margin-bottom: 8px; }
+        .give-amount-row { display: flex; align-items: baseline; gap: 8px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 16px; background: #f9fafb; }
+        .give-currency { font-weight: 700; color: #6b7280; }
+        .give-amount-input { border: 0; background: transparent; font-size: 2rem; font-weight: 800; color: #111827; width: 100%; outline: none; }
+        .give-amount-quick { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .amount-chip { border: 1px solid #e5e7eb; background: white; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 0.85rem; color: #374151; cursor: pointer; }
+        .amount-chip:hover, .amount-chip.active { background: #111827; color: white; border-color: #111827; }
+        .give-select, .give-input { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; margin-bottom: 10px; background: white; box-sizing: border-box; }
+        .give-divider { border-top: 1px solid #e5e7eb; margin: 20px 0 16px; }
+        .give-footnote { text-align: center; color: #6b7280; font-size: 0.82rem; margin: 12px 0 0; }
+        .wizard-title { font-size: 1.25rem; margin: 0 0 6px; text-align: center; }
+        .wizard-copy { color: #6b7280; text-align: center; font-size: 0.88rem; margin: 0 0 18px; }
+        .wizard-back { background: none; border: 0; color: #2563eb; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
+        .wizard-summary { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; margin: 16px 0; }
+        .wizard-summary-row { display: flex; justify-content: space-between; font-weight: 700; }
+        .success-state { text-align: center; padding: 20px 10px; }
+        .success-icon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 999px; background: #e6f9ec; color: #10b981; font-size: 2rem; font-weight: 900; margin-bottom: 16px; }
+        .success-title { font-size: 1.6rem; margin: 0 0 10px; }
+        .success-copy { color: #6b7280; line-height: 1.6; max-width: 420px; margin: 0 auto 20px; }
+        .success-receipt { display: inline-flex; flex-direction: column; gap: 4px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 20px; margin-bottom: 24px; }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 992px) {
+            .give-hero-container { grid-template-columns: 1fr; gap: 35px; }
+            .give-hero-title { font-size: 2.2rem; }
+            .process-steps-grid { flex-direction: column; gap: 20px; }
+            .step-arrow { transform: rotate(90deg); margin: 5px 0; }
+            .feature-grid { grid-template-columns: 1fr; }
         }
     </style>
 
@@ -366,7 +497,6 @@
                 document.getElementById('donation-form').style.display = method === 'mpesa' ? 'block' : 'none';
                 document.getElementById('paystack-wizard').style.display = method === 'paystack' ? 'block' : 'none';
 
-                // Reset wizard back to step 1 whenever switching to it fresh
                 if (method === 'paystack') {
                     document.getElementById('step-amount').style.display = 'block';
                     document.getElementById('step-info').style.display = 'none';
@@ -383,7 +513,7 @@
             });
         });
 
-        // ===== M-Pesa submit flow (unchanged) =====
+        // ===== M-Pesa submit flow =====
         document.getElementById('donation-form').addEventListener('submit', async function (e) {
             e.preventDefault();
 
@@ -522,7 +652,6 @@
                     return;
                 }
 
-                // Redirect to Paystack's secure hosted page — card entry happens there, never on our site
                 window.location.href = data.authorization_url;
 
             } catch (err) {
