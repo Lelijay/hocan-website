@@ -6,6 +6,7 @@ use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ContactController;
 use App\Models\News;
+use Illuminate\Support\Facades\Artisan;
 
 /*
 |--------------------------------------------------------------------------
@@ -87,3 +88,11 @@ Route::get('/mpesa/status/{donation}', [MpesaController::class, 'status'])
 
 Route::post('/mpesa/callback', [MpesaController::class, 'callback'])
     ->name('mpesa.callback');
+    Route::get('/fix-composer', function () {
+    // Re-optimize and rebuild cache
+    Artisan::call('optimize:clear');
+    Artisan::call('config:cache');
+    Artisan::call('route:cache');
+    
+    return 'Caches cleared and autoloader refreshed successfully!';
+});
