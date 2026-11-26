@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Resources\News\NewsResource\Pages;
+namespace App\Filament\Resources\News\Pages;
 
 use App\Filament\Resources\News\NewsResource;
 use Filament\Actions;

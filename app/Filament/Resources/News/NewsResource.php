@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\News;
 
-use App\Filament\Resources\News\NewsResource\Pages;
+use App\Filament\Resources\News\Pages;
 use App\Models\News;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;

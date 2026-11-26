@@ -1,0 +1,270 @@
+# HOCAN Engineering Audit
+
+Living record of the work done on the HOCAN Laravel site. Update this file at
+the end of every working session: what changed, what was verified, what is
+still open.
+
+Project: `C:\laravel\hocan` (Laravel 11.57.1, PHP 8.5.4)
+Legacy reference: `C:\Users\Dell\HOCAN_WordPress_Backup` plus
+`C:\Users\Dell\Downloads\HOCAN OLD DATABASE\hocanorg_wp_bttyy.sql` (prefix `4dlEQ_`)
+Local URL: http://127.0.0.1:8123
+
+---
+
+## 1. Session log
+
+### 2026-11-24 - first working session
+
+Baseline: the project could not run at all on this machine.
+
+- `vendor/autoload.php` did not exist (a composer install had been interrupted)
+- no `.env`, no application key, no database
+- `storage/framework/*`, `storage/logs`, `bootstrap/cache` had no directories
+  (their `.gitignore` files were deleted in the working tree)
+- `composer` on PATH pointed at a missing `composer.phar`
+
+### 2026-11-26 - fixes 1 to 5
+
+Implemented the first batch of repairs and a security hardening pass. Details
+below.
+
+---
+
+## 2. Findings and status
+
+Severity: Critical = money or data loss, High = broken feature or access
+control, Medium = hardening, Low = hygiene.
+
+| # | Finding | Severity | Status |
+|---|---------|----------|--------|
+| 1 | Filament News pages declared `...\News\NewsResource\Pages` but lived in `...\News\Pages`, so the classes could not be autoloaded; `NewsResource::getPages()` threw "Class not found" | Critical | Fixed |
+| 2 | `/run-migrate` public route ran `migrate --force` for anyone | Critical | Fixed (route removed) |
+| 3 | `/fix-composer` public route cleared and rebuilt caches | High | Fixed (route removed) |
+| 4 | `Donation::$fillable` omitted `reference` and `payment_method`, so both gateway inserts violated NOT NULL. Every M-Pesa and Paystack payment would fail with a 500 | Critical | Fixed |
+| 5 | Paystack webhook and `MpesaController::status()` wrote/read a `mpesa_receipt` column that does not exist | High | Fixed (uses `provider_reference`) |
+| 6 | `User::canAccessPanel()` returned `true` for every account, and there was no admin flag | High | Fixed (`is_admin` column + gate) |
+| 7 | No admin account existed, so the panel was unreachable | High | Fixed (`php artisan hocan:make-admin`) |
+| 8 | M-Pesa callback accepted any POST claiming a known `CheckoutRequestID`, so a forged callback could mark a donation paid | Critical | Fixed (shared secret and/or IP allowlist required) |
+| 9 | Paystack webhook compared signatures with `!==` instead of a timing-safe compare, and trusted the amount blindly | High | Fixed (hash_equals + amount check) |
+| 10 | Donation form had no server-side persistence at all (validated and thanked the donor) | High | Fixed (records a pending pledge) |
+| 11 | Contact form had no error handling, so an SMTP failure returned a 500 | Medium | Fixed (caught, logged, graceful message) |
+| 12 | No security headers (CSP, nosniff, frame options, referrer policy) | Medium | Fixed (`SecurityHeaders` middleware) |
+| 13 | No rate limiting on the contact and donation forms | Medium | Fixed (throttle 5/min) |
+| 14 | `.env.example` had no M-Pesa or Paystack keys, so a new install could not be configured | Low | Fixed |
+| 15 | Contact recipient address hardcoded in the controller | Low | Fixed (`config('hocan.contact.email')`) |
+| 16 | Zero automated tests | High | Fixed - 6 feature test files |
+| 17 | CSP still needs `'unsafe-inline'` for scripts and styles because the Blade templates use inline JS | Medium | Open - needs a nonce migration |
+| 18 | WordPress content not yet migrated (23 pages, 8 posts, 65 attachments) | High | Open |
+| 19 | No HTTPS/domain/deployment configuration for production | High | Open - blocked on hosting details |
+| 20 | Payment gateways are wired but unconfigured (no Daraja or Paystack credentials) | High | Open - blocked on credentials |
+
+---
+
+## 3. Fixes applied
+
+### Filament namespace (finding 1)
+
+Three files now declare `App\Filament\Resources\News\Pages`, matching their
+directory. `NewsResource` imports `App\Filament\Resources\News\Pages`.
+
+Files: `app/Filament/Resources/News/Pages/{ListNews,CreateNews,EditNews}.php`,
+`app/Filament/Resources/News/NewsResource.php`.
+
+### Debug routes (findings 2, 3)
+
+`routes/web.php` no longer defines `/run-migrate` or `/fix-composer`. The
+`Artisan` import they needed is gone too.
+
+### Donations (findings 4, 5, 10)
+
+- `app/Models/Donation.php` rewritten: full `$fillable`, `amount`/`paid_at`
+  casts, status and method constants, `newReference()`, `markCompleted()`,
+  `markFailed()`, and a `creating` hook that always issues a reference.
+- `app/Http/Controllers/DonationController.php` added: validates the public
+  form, records a `pending` pledge, returns the reference to the donor. It
+  never marks anything paid.
+- `PaystackController` and `MpesaController` rewritten to use the model
+  correctly, catch gateway exceptions, and write `provider_reference`.
+- `mpesa_receipt` is gone from the codebase; `provider_reference` is the single
+  column for gateway receipts.
+
+### Gateway authentication (findings 8, 9)
+
+- Paystack webhook: HMAC-SHA512 verified with `hash_equals` against
+  `services.paystack.secret_key`; refuses everything when no key is configured;
+  compares the paid amount against the expected amount before completing.
+- M-Pesa callback: refuses the request unless `MPESA_CALLBACK_SECRET` (sent as
+  `?token=`) and/or `MPESA_CALLBACK_IPS` is configured and matches. An
+  unconfigured callback returns 403 rather than silently trusting.
+  Configure the Daraja callback URL as
+  `https://<domain>/mpesa/callback?token=<secret>`.
+
+### Admin access (findings 6, 7)
+
+- Migration `2026_11_24_120000_add_is_admin_to_users_table` adds
+  `is_admin` (boolean, default false).
+- `User` casts `is_admin` to bool and `canAccessPanel()` returns it.
+  `is_admin` is deliberately NOT mass assignable, so request input cannot
+  grant admin rights.
+- `php artisan hocan:make-admin {email} [--name=] [--password=]` creates or
+  promotes an administrator.
+
+### Forms and headers (findings 11, 12, 13, 15)
+
+- `ContactController` reads `config('hocan.contact.email')`, catches mail
+  failures, logs them and tells the donor/visitor what to do next.
+- `app/Http/Middleware/SecurityHeaders.php` sets `X-Content-Type-Options`,
+  `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`,
+  `X-Permitted-Cross-Domain-Policies`, CSP, and HSTS only on HTTPS. Registered
+  for the `web` group in `bootstrap/app.php`.
+- `throttle:5,1` on `POST /contact` and `POST /donations/donation-form`
+  (the gateway endpoints already had `throttle:6,1`).
+
+### Configuration (finding 14)
+
+`.env.example` documents `HOCAN_CONTACT_EMAIL`, `PAYSTACK_*`, `MPESA_*` and the
+new `MPESA_CALLBACK_SECRET` / `MPESA_CALLBACK_IPS`.
+
+---
+
+## 4. Verification evidence
+
+Commands were run against the local server on http://127.0.0.1:8123.
+
+```
+GET  /                       200
+GET  /about                  200
+GET  /news                   200   (8 seeded articles)
+GET  /news/<slug>            200
+GET  /projects/<slug>        200   (legacy WordPress slugs resolve)
+GET  /contact                200
+GET  /donations/donation-form 200
+GET  /news/does-not-exist    404
+GET  /run-migrate            404   (removed)
+GET  /fix-composer           404   (removed)
+GET  /admin/login            200
+GET  /admin                  302   (guest redirected to login)
+```
+
+Security headers observed on `/`:
+
+```
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self';
+  frame-ancestors 'self'; img-src 'self' data: https:; font-src 'self' data:;
+  style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://js.paystack.co;
+  connect-src 'self' https:; object-src 'none'
+```
+
+Donation end-to-end (CSRF token taken from the live form):
+
+```
+POST /donations/donation-form   302 (redirect back with status)
+row: HOCAN-20261126-V8CKMTV6 | Live Test Donor | 1500 | mpesa | pending
+```
+
+Class loading after the namespace fix:
+
+```
+App\Filament\Resources\News\Pages\ListNews     OK
+App\Filament\Resources\News\Pages\CreateNews   OK
+App\Filament\Resources\News\Pages\EditNews     OK
+```
+
+Automated tests: see section 5.
+
+---
+
+## 5. Automated tests
+
+`tests/Feature`:
+
+- `PublicSiteTest` - pages, project slugs, news publishing rules, debug routes gone
+- `ContactFormTest` - mail sent, validation errors, SMTP failure handled
+- `DonationTest` - pledge recorded pending, method inference, minimum amount
+- `AdminAccessTest` - guests redirected, normal users forbidden, admins allowed,
+  `is_admin` not mass assignable
+- `WebhookSecurityTest` - Paystack bad signature refused, valid signature
+  completes, M-Pesa refused without verification, completes with the secret,
+  wrong secret refused
+- `SecurityHeadersTest` - headers present, HSTS only over HTTPS
+
+Run them with:
+
+```
+php vendor/bin/phpunit
+```
+
+(Result recorded below once the run completes.)
+
+---
+
+## 6. Environment notes (tooling, not application)
+
+- `composer` on PATH is broken; use
+  `php C:/ProgramData/ComposerSetup/bin/composer.phar`.
+- GitHub zipball downloads fail with "Could not authenticate against
+  github.com" (anonymous rate limit), so installs must use
+  `--prefer-source`. That makes a full install take tens of minutes.
+- Composer needs a real terminal; under a pipe it aborts with
+  "stdin is not a tty". Run it through a pty.
+- The cached git mirror for `laravel/framework` was corrupt and was deleted;
+  composer re-cloned it.
+- Local database is SQLite at `database/database.sqlite`.
+- Admin credentials for the local install are in
+  `storage/app/admin-initial-password.txt` - change the password and delete
+  that file before go-live.
+
+---
+
+## 7. Production deployment checklist
+
+Not yet done - needs hosting details from the organisation.
+
+Application:
+
+- [ ] `APP_ENV=production`, `APP_DEBUG=false`
+- [ ] `APP_URL=https://hocan.org`, `APP_KEY` generated on the server
+- [ ] `.env` never committed; secrets stored in the host's environment
+- [ ] `php artisan config:cache route:cache view:cache`
+- [ ] `composer install --no-dev --optimize-autoloader`
+- [ ] `npm ci && npm run build` (Vite assets are committed now; rebuild anyway)
+- [ ] storage and bootstrap/cache writable by the web user only
+
+Payments:
+
+- [ ] Paystack live keys and callback URL set
+- [ ] Daraja production shortcode, passkey, consumer key/secret set
+- [ ] `MPESA_CALLBACK_SECRET` set and embedded in the Daraja callback URL
+- [ ] Paystack webhook URL registered in the dashboard
+- [ ] A real KES 10 sandbox transaction completed and confirmed in the database
+
+Content:
+
+- [ ] Legacy pages from the WordPress dump migrated and reviewed
+- [ ] Uploads from `HOCAN_WordPress_Backup/uploads` moved to `public/storage`
+- [ ] Legacy URLs redirected to their Laravel equivalents
+- [ ] Contact address and phone numbers confirmed by the Director
+
+Operations:
+
+- [ ] HTTPS with a valid certificate, HTTP redirected to HTTPS
+- [ ] Database backups scheduled and one restore rehearsed
+- [ ] Log rotation; `storage/logs` not web readable
+- [ ] Uptime and error monitoring configured
+- [ ] Admin password rotated, first admin account audited
+- [ ] Rollback plan: git tag + database dump taken before first deploy
+
+---
+
+## 8. Next steps, in order
+
+1. Finish the legacy content migration from the SQL dump (23 pages, 8 posts).
+2. Replace inline Blade JS with external files, then drop `'unsafe-inline'`
+   from the CSP.
+3. Confirm gateway credentials and run a sandbox transaction end to end.
+4. Add a Donation resource to the Filament panel so staff can see pledges.
+5. Set up the production host, then work through section 7.

@@ -4,56 +4,73 @@ namespace App\Http\Controllers;
 
 use App\Models\Donation;
 use App\Services\PaystackService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class PaystackController extends Controller
 {
     public function __construct(protected PaystackService $paystack) {}
 
-    public function initialize(Request $request)
+    /**
+     * Start a Paystack transaction for a donor.
+     */
+    public function initialize(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'nullable|string|max:120',
-            'email' => 'required|email|max:150', // Paystack requires an email
-            'amount' => 'required|numeric|min:10|max:150000',
-            'purpose' => 'nullable|string|max:100',
-            'note' => 'nullable|string|max:500',
+            'name' => ['nullable', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150'],
+            'amount' => ['required', 'numeric', 'min:10', 'max:150000'],
+            'purpose' => ['nullable', 'string', 'max:100'],
+            'note' => ['nullable', 'string', 'max:500'],
         ]);
-
-        $reference = 'HOCAN-' . Str::uuid();
 
         $donation = Donation::create([
             'name' => $validated['name'] ?? null,
             'email' => $validated['email'],
-            // 'phone' => '', // not required for Paystack
-            'phone'=>null,
+            'phone' => null,
             'amount' => $validated['amount'],
+            'currency' => 'KES',
             'purpose' => $validated['purpose'] ?? null,
             'note' => $validated['note'] ?? null,
-            'status' => 'pending',
-            'payment_method' => 'paystack',
-            'gateway_reference' => $reference,
+            'payment_method' => Donation::METHOD_PAYSTACK,
+            'status' => Donation::STATUS_PENDING,
+            'gateway_reference' => Donation::newReference(),
         ]);
 
-        $result = $this->paystack->initializeTransaction(
-            $validated['email'],
-            (int) ($validated['amount'] * 100),
-            $reference,
-            ['donation_id' => $donation->id, 'purpose' => $validated['purpose'] ?? null]
-        );
+        try {
+            $result = $this->paystack->initializeTransaction(
+                $donation->email,
+                (int) round($donation->amount * 100),
+                $donation->gateway_reference,
+                ['donation_id' => $donation->id, 'purpose' => $donation->purpose]
+            );
+        } catch (\Throwable $e) {
+            $donation->markFailed($e->getMessage());
+
+            return response()->json([
+                'message' => 'We could not start the payment. Please try again later.',
+            ], 502);
+        }
 
         return response()->json([
-            'authorization_url' => $result['authorization_url'],
+            'authorization_url' => $result['authorization_url'] ?? null,
+            'reference' => $donation->gateway_reference,
             'donation_id' => $donation->id,
         ]);
     }
 
-    // Paystack redirects the donor here after payment
+    /**
+     * Paystack redirects the donor back here after payment.
+     */
     public function callback(Request $request)
     {
-        $reference = $request->query('reference');
+        $reference = (string) $request->query('reference');
+
+        if ($reference === '') {
+            return redirect()->route('donations.donation-form')
+                ->with('status', 'That payment link is not valid.');
+        }
 
         $donation = Donation::where('gateway_reference', $reference)->first();
 
@@ -61,23 +78,24 @@ class PaystackController extends Controller
             abort(404);
         }
 
-        if ($donation->status === 'pending') {
-            $result = $this->paystack->verifyTransaction($reference);
+        // Only chase the gateway while the donation is still open.
+        if ($donation->status === Donation::STATUS_PENDING) {
+            try {
+                $result = $this->paystack->verifyTransaction($reference);
+            } catch (\Throwable $e) {
+                Log::warning('Paystack verification failed', ['reference' => $reference, 'error' => $e->getMessage()]);
 
-            if ($result['status'] === 'success') {
-                $donation->update([
-                    'status' => 'completed',
-                    // 
-                    'provider_reference'=>$result['reference'],
+                return redirect()->route('donations.donation-form')
+                    ->with('status', 'We could not confirm that payment yet. Our team will follow up.');
+            }
 
-'paid_at'=>now(),
-                    'result_desc' => $result['gateway_response'] ?? 'Success',
-                ]);
+            $paidKobo = (int) ($result['amount'] ?? 0);
+            $expectedKobo = (int) round($donation->amount * 100);
+
+            if (($result['status'] ?? '') === 'success' && $paidKobo >= $expectedKobo) {
+                $donation->markCompleted($result['reference'] ?? $reference, $result['gateway_response'] ?? 'Success');
             } else {
-                $donation->update([
-                    'status' => 'failed',
-                    'result_desc' => $result['gateway_response'] ?? 'Payment failed',
-                ]);
+                $donation->markFailed($result['gateway_response'] ?? 'Payment was not successful');
             }
         }
 
@@ -85,29 +103,45 @@ class PaystackController extends Controller
             ->with('paystack_donation_id', $donation->id);
     }
 
-    // Webhook — Paystack also POSTs here server-to-server, more reliable than the redirect alone
-    public function webhook(Request $request)
+    /**
+     * Server-to-server confirmation from Paystack.
+     */
+    public function webhook(Request $request): JsonResponse
     {
-        $signature = $request->header('x-paystack-signature');
-        $payload = $request->getContent();
-        $expected = hash_hmac('sha512', $payload, config('services.paystack.secret_key'));
+        $secret = (string) config('services.paystack.secret_key');
 
-        if ($signature !== $expected) {
-Log::warning('Paystack webhook signature mismatch');            abort(401);
+        if ($secret === '') {
+            Log::error('Paystack webhook received but no secret key is configured');
+
+            return response()->json(['status' => 'not configured'], 503);
         }
 
-        $event = $request->input('event');
-        $data = $request->input('data');
+        $payload = $request->getContent();
+        $expected = hash_hmac('sha512', $payload, $secret);
+        $signature = (string) $request->header('x-paystack-signature', '');
 
-        if ($event === 'charge.success') {
-            $donation = Donation::where('gateway_reference', $data['reference'])->first();
+        if ($signature === '' || ! hash_equals($expected, $signature)) {
+            Log::warning('Paystack webhook signature mismatch');
 
-            if ($donation && $donation->status === 'pending') {
-                $donation->update([
-                    'status' => 'completed',
-                    'mpesa_receipt' => $data['reference'],
-                    'result_desc' => $data['gateway_response'] ?? 'Success',
-                ]);
+            return response()->json(['status' => 'invalid signature'], 401);
+        }
+
+        $event = (string) $request->input('event');
+        $data = (array) $request->input('data', []);
+        $reference = $data['reference'] ?? null;
+
+        if ($reference) {
+            $donation = Donation::where('gateway_reference', $reference)->first();
+
+            if ($donation && $donation->status === Donation::STATUS_PENDING) {
+                $paidKobo = (int) ($data['amount'] ?? 0);
+                $expectedKobo = (int) round($donation->amount * 100);
+
+                if ($event === 'charge.success' && $paidKobo >= $expectedKobo) {
+                    $donation->markCompleted($data['reference'] ?? null, $data['gateway_response'] ?? 'Success');
+                } elseif ($event === 'charge.failed') {
+                    $donation->markFailed($data['gateway_response'] ?? 'Payment failed');
+                }
             }
         }
 

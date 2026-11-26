@@ -41,6 +41,10 @@ return [
     'shortcode' => env('MPESA_SHORTCODE'),
     'passkey' => env('MPESA_PASSKEY'),
     'callback_url' => env('MPESA_CALLBACK_URL'),
+    // The callback endpoint is public. A shared secret (?token=...) and/or a
+    // list of allowed caller IPs is required before a callback is trusted.
+    'callback_secret' => env('MPESA_CALLBACK_SECRET'),
+    'callback_ips' => array_values(array_filter(explode(',', (string) env('MPESA_CALLBACK_IPS', '')))),
     'base_url' => env('MPESA_ENV') === 'production'
         ? 'https://api.safaricom.co.ke'
         : 'https://sandbox.safaricom.co.ke',

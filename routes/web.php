@@ -1,12 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\MpesaController;
-use App\Http\Controllers\PaystackController;
-use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DonationController;
+use App\Http\Controllers\MpesaController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PaystackController;
 use App\Models\News;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -51,21 +51,15 @@ Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 
 // Contact Page Routes
 Route::view('/contact', 'pages.contact')->name('contact.show');
-Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
+Route::post('/contact', [ContactController::class, 'submit'])
+    ->middleware('throttle:5,1')
+    ->name('contact.submit');
 
 // Donations
-Route::view('/donations/donation-form', 'pages.donate');
-Route::post('/donations/donation-form', function () {
-    request()->validate([
-        'name' => ['required', 'string', 'max:120'],
-        'email' => ['required', 'email', 'max:160'],
-        'amount' => ['required', 'string', 'max:80'],
-        'purpose' => ['required', 'string', 'max:120'],
-        'note' => ['nullable', 'string', 'max:1000'],
-    ]);
-
-    return back()->with('status', 'Thank you for supporting HOCAN. We will follow up with donation instructions.');
-});
+Route::view('/donations/donation-form', 'pages.donate')->name('donations.donation-form');
+Route::post('/donations/donation-form', [DonationController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('donations.store');
 
 // Payment Gateways (Paystack)
 Route::post('/paystack/initialize', [PaystackController::class, 'initialize'])
@@ -88,11 +82,3 @@ Route::get('/mpesa/status/{donation}', [MpesaController::class, 'status'])
 
 Route::post('/mpesa/callback', [MpesaController::class, 'callback'])
     ->name('mpesa.callback');
-    Route::get('/fix-composer', function () {
-    // Re-optimize and rebuild cache
-    Artisan::call('optimize:clear');
-    Artisan::call('config:cache');
-    Artisan::call('route:cache');
-    
-    return 'Caches cleared and autoloader refreshed successfully!';
-});

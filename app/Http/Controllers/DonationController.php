@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Donation;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+
+class DonationController extends Controller
+{
+    /**
+     * Record a donation pledge from the public form.
+     *
+     * The donate page normally posts to the Paystack or M-Pesa endpoints via
+     * JavaScript. This handler is the no-JavaScript fallback: it stores the
+     * pledge so the organisation can follow up, and never marks anything paid.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:160'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'amount' => ['required', 'numeric', 'min:10', 'max:1000000'],
+            'purpose' => ['required', 'string', 'max:120'],
+            'note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $phone = $validated['phone'] ?? null;
+
+        $donation = Donation::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $phone,
+            'amount' => $validated['amount'],
+            'currency' => 'KES',
+            'purpose' => $validated['purpose'],
+            'note' => $validated['note'] ?? null,
+            'payment_method' => filled($phone) ? Donation::METHOD_MPESA : Donation::METHOD_PAYSTACK,
+            'status' => Donation::STATUS_PENDING,
+        ]);
+
+        Log::info('Donation pledge recorded', [
+            'reference' => $donation->reference,
+            'method' => $donation->payment_method,
+        ]);
+
+        return back()->with(
+            'status',
+            'Thank you for supporting HOCAN. Your pledge reference is '.$donation->reference
+            .'. Our team will contact you with payment instructions.'
+        );
+    }
+}

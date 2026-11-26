@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'contact' => [
+        'email' => env('HOCAN_CONTACT_EMAIL', 'info@hocan.org'),
+    ],
+
     'projects' => [
         [
             'slug' => 'child-protection-program',
