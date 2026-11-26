@@ -59,6 +59,7 @@ control, Medium = hardening, Low = hygiene.
 | 20 | Payment gateways are wired but unconfigured (no Daraja or Paystack credentials) | High | Open - blocked on credentials |
 | 21 | `NewsController::show()` ignored `published_at`, so an unpublished or future-dated article was readable by anyone who guessed its slug | High | Fixed |
 | 22 | Home page hero was built for Swiper loaded from a CDN: the CSP blocks that CDN, nothing initialised the slider, and the global `section` padding pushed the photo off screen, so all six slides stacked down the page | High | Fixed |
+| 23 | This machine runs PHP 8.5; Laravel 11 supports 8.2 to 8.4 and emits deprecation notices under 8.5 (PDO::MYSQL_ATTR_SSL_CA). Production should use PHP 8.3 or 8.4, or the app should move to Laravel 12 | Medium | Open - deployment decision |
 
 ---
 
@@ -249,13 +250,15 @@ Two defects were found by the tests themselves and fixed:
 - `AdminAccessTest` proved `is_admin` cannot be mass assigned from request
   input.
 
-Note on running the suite: `vendor/bin/phpunit` was not available yet because
-the dev dependencies were still being installed (GitHub downloads are rate
-limited on this machine, so composer falls back to slow git clones). The run
-above used the PHPUnit 10.5 phar with a small bootstrap that registers the
-`Tests\` namespace and the Mockery autoloader. Once `composer install`
-finishes, `php artisan test` should be used instead and this workaround drops
-away.
+Note on running the suite: the dev dependencies are now fully installed, so
+`php artisan test` or `php vendor/bin/phpunit` work directly. An earlier run
+used the PHPUnit 10.5 phar with a temporary bootstrap while composer was still
+working through GitHub's rate limits; that workaround is no longer needed and
+is not in the repository.
+
+Composer finished by installing the versions pinned in `composer.lock`, which
+put the framework at v11.57.2 rather than the 11.57.1 that had been half
+installed before. The site and the suite were re-verified after that change.
 
 ---
 
