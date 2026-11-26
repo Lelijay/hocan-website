@@ -924,3 +924,150 @@
                 padding: 24px;
             }
         }
+
+/* ------------------------------------------------------------------
+   Hero slideshow
+   The hero markup was written for Swiper loaded from a CDN. The CDN
+   stylesheet and script are blocked by the site's Content-Security-Policy
+   and the slider was never initialised, so every slide stacked down the
+   page. These rules stack the slides on top of each other instead, and
+   public/js/hocan-hero.js rotates them. No third-party dependency.
+   ------------------------------------------------------------------ */
+
+.hero-slider {
+    position: relative;
+    /* Cancel the global "section { padding: 58px 0 }" rule, which was leaving
+       a white band above the hero and pushing the photo out of the viewport. */
+    padding: 0;
+    min-height: calc(100vh - var(--hero-offset, 124px));
+    overflow: hidden;
+}
+
+.hero-slider .swiper,
+.hero-slider .swiper-wrapper {
+    position: relative;
+    min-height: calc(100vh - var(--hero-offset, 124px));
+    display: block;
+}
+
+.hero-slider .swiper-slide.hero-slide {
+    position: absolute;
+    inset: 0;
+    min-height: calc(100vh - var(--hero-offset, 124px));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .8s ease, visibility .8s ease;
+}
+
+.hero-slider .swiper-slide.hero-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.hero-slider .swiper-slide.is-active .slide-bg {
+    transform: scale(1.06);
+}
+
+.hero-slider .hero-inner {
+    max-width: min(1180px, calc(100% - 32px));
+    margin: 0 auto;
+}
+
+/* Pagination */
+
+.hero-slider .swiper-pagination {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    z-index: 6;
+}
+
+.hero-slider .hero-dot {
+    width: 34px;
+    height: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .35);
+    cursor: pointer;
+    transition: background .25s ease, transform .25s ease;
+}
+
+.hero-slider .hero-dot.is-active {
+    background: #ffffff;
+    transform: scaleY(1.6);
+}
+
+.hero-slider .hero-dot:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* Arrows */
+
+.hero-slider .swiper-button-prev,
+.hero-slider .swiper-button-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .45);
+    background: rgba(20, 10, 40, .35);
+    color: #ffffff;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 6;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.hero-slider .swiper-button-prev {
+    left: 18px;
+}
+
+.hero-slider .swiper-button-next {
+    right: 18px;
+}
+
+.hero-slider .swiper-button-prev:hover,
+.hero-slider .swiper-button-next:hover {
+    background: rgba(20, 10, 40, .7);
+    border-color: #ffffff;
+}
+
+.hero-slider .swiper-button-prev:focus-visible,
+.hero-slider .swiper-button-next:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+    .hero-slider .swiper-button-prev,
+    .hero-slider .swiper-button-next {
+        display: none;
+    }
+
+    .hero-slider .hero-dot {
+        width: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-slider .swiper-slide.hero-slide {
+        transition: none;
+    }
+
+    .hero-slider .swiper-slide.is-active .slide-bg {
+        transform: none;
+    }
+}

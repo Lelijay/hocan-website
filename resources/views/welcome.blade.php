@@ -1,7 +1,6 @@
 @extends('layouts.site')
 
 @push('styles')
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <link rel="stylesheet" href="{{ asset('css/filament/filament/welcome.css') }}">
 @endpush
 
@@ -110,8 +109,8 @@
         </div>
 
         <div class="swiper-pagination"></div>
-        <div class="swiper-button-next"></div>
-        <div class="swiper-button-prev"></div>
+        <button type="button" class="swiper-button-next" aria-label="Next slide"></button>
+        <button type="button" class="swiper-button-prev" aria-label="Previous slide"></button>
     </div>
 </section>
 
@@ -291,27 +290,5 @@
 @endsection
 
 @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script>
-        var swiper = new Swiper('.heroSwiper', {
-            loop: true,
-            speed: 1200,
-            effect: 'fade',
-            fadeEffect: {
-                crossFade: true
-            },
-            autoplay: {
-                delay: 7000,
-                disableOnInteraction: false,
-            },
-            pagination: {
-                el: '.swiper-pagination',
-                clickable: true,
-            },
-            navigation: {
-                nextEl: '.swiper-button-next',
-                prevEl: '.swiper-button-prev',
-            }
-        });
-    </script>
+    <script src="{{ asset('js/hocan-hero.js') }}" defer></script>
 @endpush

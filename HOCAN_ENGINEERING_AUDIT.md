@@ -58,6 +58,7 @@ control, Medium = hardening, Low = hygiene.
 | 19 | No HTTPS/domain/deployment configuration for production | High | Open - blocked on hosting details |
 | 20 | Payment gateways are wired but unconfigured (no Daraja or Paystack credentials) | High | Open - blocked on credentials |
 | 21 | `NewsController::show()` ignored `published_at`, so an unpublished or future-dated article was readable by anyone who guessed its slug | High | Fixed |
+| 22 | Home page hero was built for Swiper loaded from a CDN: the CSP blocks that CDN, nothing initialised the slider, and the global `section` padding pushed the photo off screen, so all six slides stacked down the page | High | Fixed |
 
 ---
 
@@ -99,6 +100,38 @@ Files: `app/Filament/Resources/News/Pages/{ListNews,CreateNews,EditNews}.php`,
   unconfigured callback returns 403 rather than silently trusting.
   Configure the Daraja callback URL as
   `https://<domain>/mpesa/callback?token=<secret>`.
+
+### Home page hero slideshow (finding 22)
+
+The hero markup was written for Swiper from jsDelivr, but the site's CSP
+(`script-src 'self' 'unsafe-inline' https://js.paystack.co`) blocks that host,
+the Swiper script was never loaded, and the inline `new Swiper(...)` call threw.
+Nothing gave the slides a position, so all six sat one under the other and the
+global `section { padding: 58px 0 }` rule left a white band above the photo.
+
+Replaced with a self-contained slider, no third party:
+
+- `public/css/filament/filament/welcome.css` - the hero now has
+  `padding: 0`, a height of `calc(100vh - var(--hero-offset, 124px))` so it fits
+  the viewport exactly, absolutely positioned slides that cross-fade, styled
+  pagination bars and round arrow buttons. The CDN stylesheet link is gone.
+- `public/js/hocan-hero.js` - rotates the slides every 7 seconds, adds
+  `is-active` and `swiper-slide-active` (the CSS animations key off the second
+  one), builds the dots, wires the arrows and arrow keys, pauses on hover,
+  focus and in a background tab, and does nothing when the visitor prefers
+  reduced motion.
+- `resources/views/welcome.blade.php` - the CDN script, the broken
+  `new Swiper(...)` block and the CDN stylesheet are removed; the arrows are
+  `<button>` elements with labels.
+
+Verified with headless Chrome screenshots at 1440x900: the photo starts directly
+under the navigation, fills the viewport, six dots and both arrows are visible,
+and a second capture after 9 seconds shows slide 2 ("Every child deserves
+safety, learning, and hope.") with the second dot active.
+
+Hero photographs were also compressed: 13 MB down to 1.4 MB (resized to 1920px
+wide, quality 3 in ffmpeg) with the originals kept in
+`C:\laravel\backups\hocan-hero-originals`.
 
 ### Admin access (findings 6, 7)
 
