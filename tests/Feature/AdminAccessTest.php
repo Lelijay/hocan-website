@@ -23,7 +23,7 @@ class AdminAccessTest extends TestCase
             'password' => 'password',
         ]);
 
-        $this->assertFalse($user->is_admin);
+        $this->assertFalse((bool) $user->fresh()->is_admin);
         $this->actingAs($user)->get('/admin')->assertForbidden();
     }
 

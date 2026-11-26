@@ -25,7 +25,7 @@ class SecurityHeadersTest extends TestCase
 
     public function test_hsts_is_only_sent_over_https(): void
     {
-        $plain = $this->get('/');
+        $plain = $this->get('http://localhost/');
         $this->assertNull($plain->headers->get('Strict-Transport-Security'));
 
         $secure = $this->get('https://localhost/');

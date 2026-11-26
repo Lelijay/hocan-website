@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\News;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class NewsController extends Controller
@@ -18,10 +17,13 @@ class NewsController extends Controller
         return view('pages.news.index', compact('news'));
     }
 
-    // Show a single news article page
+    // Show a single news article page. Unpublished articles must not be
+    // readable by guessing their slug.
     public function show(string $slug): View
     {
-        $news = News::where('slug', $slug)->firstOrFail();
+        $news = News::where('slug', $slug)
+                    ->where('published_at', '<=', now())
+                    ->firstOrFail();
 
         return view('pages.news.show', compact('news'));
     }

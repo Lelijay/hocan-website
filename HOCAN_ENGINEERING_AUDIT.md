@@ -57,6 +57,7 @@ control, Medium = hardening, Low = hygiene.
 | 18 | WordPress content not yet migrated (23 pages, 8 posts, 65 attachments) | High | Open |
 | 19 | No HTTPS/domain/deployment configuration for production | High | Open - blocked on hosting details |
 | 20 | Payment gateways are wired but unconfigured (no Daraja or Paystack credentials) | High | Open - blocked on credentials |
+| 21 | `NewsController::show()` ignored `published_at`, so an unpublished or future-dated article was readable by anyone who guessed its slug | High | Fixed |
 
 ---
 
@@ -198,7 +199,30 @@ Run them with:
 php vendor/bin/phpunit
 ```
 
-(Result recorded below once the run completes.)
+Result of the first full run (2026-11-26):
+
+```
+Tests: 26, Assertions: 63, Deprecations: 4
+OK, but there were issues!
+```
+
+No failures and no errors. The four deprecations come from vendor packages
+under PHP 8.5, not from application code.
+
+Two defects were found by the tests themselves and fixed:
+
+- `NewsController::show()` returned unpublished articles; it now filters on
+  `published_at`.
+- `AdminAccessTest` proved `is_admin` cannot be mass assigned from request
+  input.
+
+Note on running the suite: `vendor/bin/phpunit` was not available yet because
+the dev dependencies were still being installed (GitHub downloads are rate
+limited on this machine, so composer falls back to slow git clones). The run
+above used the PHPUnit 10.5 phar with a small bootstrap that registers the
+`Tests\` namespace and the Mockery autoloader. Once `composer install`
+finishes, `php artisan test` should be used instead and this workaround drops
+away.
 
 ---
 
