@@ -60,6 +60,7 @@ control, Medium = hardening, Low = hygiene.
 | 21 | `NewsController::show()` ignored `published_at`, so an unpublished or future-dated article was readable by anyone who guessed its slug | High | Fixed |
 | 22 | Home page hero was built for Swiper loaded from a CDN: the CSP blocks that CDN, nothing initialised the slider, and the global `section` padding pushed the photo off screen, so all six slides stacked down the page | High | Fixed |
 | 23 | This machine runs PHP 8.5; Laravel 11 supports 8.2 to 8.4 and emits deprecation notices under 8.5 (PDO::MYSQL_ATTR_SSL_CA). Production should use PHP 8.3 or 8.4, or the app should move to Laravel 12 | Medium | Open - deployment decision |
+| 24 | The news table had no row actions, so an administrator could not open, edit or delete an article from the list; there was no way to see donations at all, and the panel still carried Filament's default amber branding | High | Fixed |
 
 ---
 
@@ -133,6 +134,35 @@ safety, learning, and hope.") with the second dot active.
 Hero photographs were also compressed: 13 MB down to 1.4 MB (resized to 1920px
 wide, quality 3 in ffmpeg) with the originals kept in
 `C:\laravel\backups\hocan-hero-originals`.
+
+### Admin content management (finding 24)
+
+The news resource could list articles but its table had no row actions, so an
+administrator had no button to open, edit or delete anything from the list.
+Donations existed only in the database, with no screen at all. The panel also
+still used Filament's default amber and dark theme.
+
+- `app/Filament/Resources/News/NewsResource.php` - record actions: View on site
+  (opens the live article), Edit, Delete, plus a bulk delete on the toolbar.
+- `app/Filament/Resources/DonationResource.php` and
+  `DonationResource/Pages/ListDonations.php` - new read-only donations list
+  with reference, amount, status badge, method, phone, gateway reference, paid
+  and pledged dates, filterable by status and method. `canCreate()` is false
+  and there are no edit or delete actions, because pledges are financial
+  records.
+- `app/Providers/Filament/AdminPanelProvider.php` - HOCAN crest as the brand
+  logo, the site favicon, light theme by default, and a purple palette built
+  around #6036a6, the colour used across the public site. Filament's info
+  widget is removed so framework versions are not displayed.
+- `public/storage` symlink created with `php artisan storage:link`; without it
+  uploaded news images return 404.
+- `HOCAN_ADMIN_GUIDE.md` - how to sign in, publish or unpublish an article,
+  change the password and add another administrator.
+
+Verified by `NewsAdminTest` and `DonationAdminTest`: an administrator opens the
+news list, publishes an article that then appears on /news and at its own
+address, edits it, and deletes it; a pledge record is listed with its
+reference; an ordinary account gets 403 on /admin/donations.
 
 ### Admin access (findings 6, 7)
 

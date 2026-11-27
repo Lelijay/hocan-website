@@ -1,0 +1,89 @@
+# HOCAN admin guide
+
+How to sign in and publish news on the HOCAN website.
+
+## Reaching the admin panel
+
+Local development: http://127.0.0.1:8123/admin
+Once the site is deployed: https://hocan.org/admin
+
+You will land on a sign-in page with the HOCAN crest. Any admin page also
+redirects there when you are not signed in.
+
+## Signing in
+
+The first administrator account was created during setup:
+
+    Email:    admin@hocan.org
+    Password: stored in storage/app/admin-initial-password.txt
+
+Read that file, sign in, then change the password immediately (see below) and
+delete the file once you have done so.
+
+## Changing your password
+
+Profile menu, bottom left of the panel, then Profile. Change the password there.
+The same menu holds the sign-out button.
+
+## What the panel contains
+
+News
+    The articles shown on the public News page. You can create, edit and delete
+    them, and open any article on the live site from the row menu.
+
+Donations
+    A read-only list of pledges and payments: reference, amount, status, method,
+    phone and dates. Nothing here can be edited or deleted, because these are
+    financial records. Pledges appear the moment someone submits the donation
+    form, with status "pending" until the gateway confirms the money.
+
+## Publishing a news article
+
+1. Sign in, then choose News on the left.
+2. Press New news.
+3. Fill in the form:
+   - Title: the headline. The web address (slug) is filled in automatically
+     from the title, for example new-rescue-centre-opens-in-nakuru.
+   - Published date: defaults to today. An article dated in the future stays
+     hidden from the public site and from anyone who guesses its address until
+     that date arrives.
+   - Featured image: optional. Landscape photos work best, roughly 1600 x 900.
+     The image appears on the News list and at the top of the article.
+   - Content: the article body. Use the toolbar for headings, bold text, lists
+     and links. Paste as plain text if formatting looks strange.
+4. Press Create. The article is live immediately if the published date is today
+   or earlier.
+
+To fix a mistake, open News, use the row menu and choose Edit. To take an
+article down, use Delete, or edit it and set the published date to a future
+date.
+
+The row menu also has View on site, which opens the public page for that article
+in a new tab so you can check it.
+
+## Adding another administrator
+
+On the server, from the project folder:
+
+    php artisan hocan:make-admin someone@hocan.org
+
+If the account exists it is promoted to administrator. If it does not, the
+command creates it and prints a generated password; change it at first sign-in.
+
+To create an account you can later promote, use the normal registration form
+(if registration is enabled for the site) or let the command create it.
+
+## Who can get in
+
+Only accounts with the administrator flag can open /admin. Any other signed-in
+account is refused with a 403 page, and visitors who are not signed in are sent
+to the sign-in screen.
+
+## Housekeeping
+
+- News images are stored in storage/app/public/news and served from
+  /storage/news. The public link (public/storage) must exist on any server; it
+  is created with `php artisan storage:link`.
+- Do not share the administrator password by email or chat. Add a separate
+  account for each person who needs access, so removing someone is a matter of
+  clearing their flag.
