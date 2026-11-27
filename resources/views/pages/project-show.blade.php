@@ -1,33 +1,41 @@
 @extends('layouts.site')
 
-@section('title', $project['title'].' | HOCAN')
+@section('title', $project->title.' | HOCAN')
+@section('description', $project->summary ?? 'HOCAN programme')
 
 @section('content')
-    <section class="page-hero">
+    <section class="page-hero"
+        @if ($project->heroUrl())
+            style="background:
+                linear-gradient(90deg, rgba(36, 16, 68, 0.92), rgba(96, 54, 166, 0.72)),
+                url('{{ $project->heroUrl() }}') center / cover no-repeat;"
+        @endif
+    >
         <div class="section-inner">
             <div class="crumb">Projects</div>
-            <h1>{{ $project['title'] }}</h1>
-            <p>{{ $project['summary'] }}</p>
+            <h1>{{ $project->heading() }}</h1>
+            <p>{{ $project->summary }}</p>
         </div>
     </section>
 
     <section>
-        <div class="section-inner split">
-            <div>
-                <div class="section-kicker">Program overview</div>
-                <h2 class="section-title">How this work supports girls, children, families, and survivors.</h2>
-            </div>
-            <div>
-                <p class="section-copy">{{ $project['body'] }}</p>
-                <div class="card" style="margin-top: 24px;">
+        <div class="section-inner">
+            @if ($project->bodyHtml() !== '')
+                <article class="prose">
+                    {!! $project->bodyHtml() !!}
+                </article>
+            @endif
+
+            @if (! empty($project->items))
+                <div class="card" style="margin-top: 34px;">
                     <h3>Key activities</h3>
                     <ul>
-                        @foreach ($project['items'] as $item)
+                        @foreach ($project->items as $item)
                             <li>{{ $item }}</li>
                         @endforeach
                     </ul>
                 </div>
-            </div>
+            @endif
         </div>
     </section>
 

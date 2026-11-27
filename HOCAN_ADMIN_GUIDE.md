@@ -31,11 +31,46 @@ News
     The articles shown on the public News page. You can create, edit and delete
     them, and open any article on the live site from the row menu.
 
+Projects
+    The programme pages (Child Protection, SGBV, Women Empowerment, Education
+    Support and the rest). Each one has its own page, and you control the
+    heading, the photograph behind the top band, the body text and the
+    "Key activities" list.
+
 Donations
     A read-only list of pledges and payments: reference, amount, status, method,
     phone and dates. Nothing here can be edited or deleted, because these are
     financial records. Pledges appear the moment someone submits the donation
     form, with status "pending" until the gateway confirms the money.
+
+## Editing a programme page
+
+1. Choose Projects on the left, then open the programme you want.
+2. Page heading:
+   - Title: the name of the programme. It also fills in the web address for a
+     new page, which is why the address field is only editable on creation.
+   - Heading (optional): what appears in large type in the top band. Leave it
+     empty to simply use the title.
+   - Short description: one or two lines, shown under the heading and on the
+     projects list.
+   - Background image: upload a landscape photograph and it is placed behind
+     the purple band at the top of that page. Leave it empty and the page uses
+     the purple background with the standard photograph.
+3. Page content: the main text, with headings, bold text, lists and links from
+   the toolbar. Anything that is not ordinary formatting is removed when you
+   save, as a safeguard.
+4. Key activities: type an activity and press Enter for each one; they become
+   the bullet list under the text.
+5. Publishing:
+   - Visible on the website: switch off to draft a page without unpublishing
+     it from the panel.
+   - Position in the list: lower numbers appear first. You can also drag rows
+     in the Projects list to reorder them.
+6. Press Save. Use View on site in the row menu to check the page.
+
+To add a programme, press New project on the Projects screen. To remove one,
+use Delete in the row menu - or switch off Visible if you only want it hidden
+for a while.
 
 ## Publishing a news article
 

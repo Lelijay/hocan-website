@@ -44,137 +44,6 @@
             font-size: 0.88rem;
         }
 
-        .topbar-inner,
-        .nav {
-    width: 100%;
-    padding: 0 60px;
-}
-
-        .topbar-inner {
-            display: flex;
-            justify-content: space-between;
-            gap: 18px;
-            padding: 10px 0;
-            flex-wrap: wrap;
-        }
-
-        .site-header {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            background: rgba(255, 255, 255, 0.96);
-            border-bottom: 1px solid var(--line);
-            backdrop-filter: blur(12px);
-        }
-
-        .nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            min-height: 78px;
-            gap: 24px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 275px;
-        }
-
-        .brand-logo {
-            width: 66px;
-            height: 66px;
-            object-fit: contain;
-            border-radius: 6px;
-            background: white;
-            box-shadow: 0 10px 22px rgba(96, 54, 166, 0.14);
-        }
-
-        .brand strong {
-            display: block;
-            color: var(--purple-950);
-            font-size: 1.15rem;
-        }
-
-        .brand span {
-            display: block;
-            color: var(--muted);
-            font-size: 0.78rem;
-            margin-top: 2px;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 22px;
-            color: #43304f;
-            font-size: 0.95rem;
-            font-weight: 650;
-        }
-
-        .nav-links a {
-            padding: 28px 0;
-            border-bottom: 3px solid transparent;
-        }
-
-        .nav-links a:hover {
-            border-color: var(--red-600);
-            color: var(--purple-700);
-        }
-
-        .nav-group {
-            position: relative;
-        }
-
-        .dropdown {
-            position: absolute;
-            left: 50%;
-            top: calc(100% - 8px);
-            transform: translateX(-50%);
-            width: 320px;
-            background: #12141a;
-            color: white;
-            border-radius: 6px;
-            box-shadow: 0 18px 34px rgba(18, 20, 26, 0.25);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 160ms ease, top 160ms ease;
-        }
-
-        .dropdown::before {
-            content: "";
-            position: absolute;
-            top: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            border-left: 10px solid transparent;
-            border-right: 10px solid transparent;
-            border-bottom: 10px solid #12141a;
-        }
-
-        .nav-group:hover .dropdown,
-        .nav-group:focus-within .dropdown {
-            top: 100%;
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .dropdown a {
-            display: block;
-            padding: 16px 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            color: white;
-            line-height: 1.45;
-            font-weight: 750;
-        }
-
-        .dropdown a:hover {
-            background: rgba(255, 255, 255, 0.06);
-            color: white;
-            border-color: rgba(255, 255, 255, 0.1);
-        }
-
         .button {
             display: inline-flex;
             align-items: center;
@@ -803,69 +672,6 @@
             font-size: 0.9rem;
         }
 
-        @media (max-width: 980px) {
-    .nav-toggle {
-        display: flex;
-    }
-
-    .nav-links {
-        display: none;
-        flex-direction: row;       /* horizontal instead of column */
-        flex-wrap: wrap;           /* wraps to next line if it doesn't fit */
-        align-items: center;
-        gap: 8px 18px;
-        width: 100%;
-        overflow: visible;
-        order: 3;
-        padding: 16px 0;
-    }
-
-    .nav-links.open {
-        display: flex;
-    }
-
-    .nav-link {
-        padding: 8px 0;             /* remove the tall desktop padding */
-    }
-
-    .nav {
-        flex-wrap: wrap;
-    }
-
-    .nav-group {
-        width: auto;                /* was 100% — let it size to content */
-        position: relative;         /* dropdown can float again if you want, or keep static below */
-    }
-
-    .nav-group > a {
-        display: inline-flex;       /* was flex + justify-content:space-between */
-        width: auto;
-    }
-
-    .dropdown {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    transform: none;
-    width: 220px;
-    opacity: 0;
-    pointer-events: none;   /* hidden by default on mobile, no hover involved */
-    max-height: none;
-    overflow: visible;
-    box-shadow: 0 18px 34px rgba(18, 20, 26, 0.25);
-    border-radius: 6px;
-    transition: opacity 160ms ease;
-}
-
-.nav-group.open .dropdown {
-    opacity: 1;
-    pointer-events: auto;   /* only shows when JS adds .open on tap */
-}
-
-    .dropdown::before {
-        display: block;
-    }
-}
 
 
         @media (max-width: 640px) {
@@ -1069,5 +875,153 @@
 
     .hero-slider .swiper-slide.is-active .slide-bg {
         transform: none;
+    }
+}
+
+/* ==================================================================
+   HOME PAGE RESPONSIVE LAYER
+   The home page grids were fixed at three and four columns and the hero
+   heading was set for a wide screen, so on a phone the panels overflowed
+   and the headline ran off the right edge. These rules reflow every
+   section by width.
+   ================================================================== */
+
+@media (max-width: 1080px) {
+    .section-inner {
+        max-width: 100%;
+        padding: 0 24px;
+    }
+
+    .split {
+        grid-template-columns: 1fr;
+        gap: 34px;
+    }
+
+    .hero-panel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 44px;
+    }
+
+    .program-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .news-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rescue-grid {
+        grid-template-columns: 1fr;
+        gap: 26px;
+    }
+
+    .donate-box {
+        grid-template-columns: 1fr;
+        padding: 30px;
+    }
+}
+
+@media (max-width: 860px) {
+    .hero-slider h1 {
+        font-size: clamp(1.9rem, 6.5vw, 3rem);
+        line-height: 1.12;
+    }
+
+    .hero-slider .hero-inner p {
+        font-size: 1rem;
+        line-height: 1.65;
+        max-width: 100%;
+    }
+
+    .section-inner {
+        padding: 0 20px;
+    }
+
+    .photo-stack {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 720px) {
+    .hero-panel {
+        grid-template-columns: 1fr;
+        margin-top: 32px;
+    }
+
+    .program-grid,
+    .news-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* welcome.css sets its own footer columns, which would otherwise win over
+       the collapse in site.css because this file loads later. */
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 26px;
+    }
+
+    .photo-stack {
+        grid-template-columns: 1fr;
+    }
+
+    .photo-stack img {
+        width: 100%;
+        height: auto;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .hero-actions .button,
+    .hero-actions a {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .donate-box {
+        padding: 22px;
+    }
+
+    .donate-options {
+        grid-template-columns: 1fr;
+    }
+
+    /* Section headings and their side button stack instead of running off screen. */
+    .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .section-head p {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    .hero-slider h1 {
+        font-size: clamp(1.7rem, 8.5vw, 2.1rem);
+    }
+
+    .hero-slider .eyebrow,
+    .hero-slider .crumb {
+        font-size: 0.72rem;
+    }
+
+    .section-inner {
+        padding: 0 16px;
+    }
+
+    .stat-badge {
+        font-size: 0.85rem;
+    }
+
+    .program-card,
+    .news-card {
+        padding: 20px;
     }
 }

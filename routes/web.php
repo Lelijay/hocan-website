@@ -5,6 +5,7 @@ use App\Http\Controllers\DonationController;
 use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PaystackController;
+use App\Http\Controllers\ProjectController;
 use App\Models\News;
 use Illuminate\Support\Facades\Route;
 
@@ -27,23 +28,9 @@ Route::get('/', function () {
 // About
 Route::view('/about', 'pages.about');
 
-// Projects
-Route::get('/projects', function () {
-    return view('pages.projects', [
-        'projects' => config('hocan.projects'),
-    ]);
-});
-
-Route::get('/projects/{slug}', function (string $slug) {
-    $project = collect(config('hocan.projects'))->firstWhere('slug', $slug);
-
-    abort_unless($project, 404);
-
-    return view('pages.project-show', [
-        'project' => $project,
-        'projects' => config('hocan.projects'),
-    ]);
-});
+// Projects (content managed in the admin panel)
+Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
 
 // News Routes (Handled by NewsController)
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');

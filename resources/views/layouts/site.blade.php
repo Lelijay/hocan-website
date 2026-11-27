@@ -48,8 +48,8 @@
                 <div class="nav-group">
                     <a class="nav-link" href="{{ url('/projects') }}">Projects ▾</a>
                     <div class="dropdown">
-                        @foreach (config('hocan.projects', []) as $project)
-                            <a href="{{ url('/projects/'.$project['slug']) }}">{{ $project['title'] }}</a>
+                        @foreach ($navProjects ?? [] as $navProject)
+                            <a href="{{ route('projects.show', $navProject->slug) }}">{{ $navProject->title }}</a>
                         @endforeach
                     </div>
                 </div>

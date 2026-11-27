@@ -61,6 +61,8 @@ control, Medium = hardening, Low = hygiene.
 | 22 | Home page hero was built for Swiper loaded from a CDN: the CSP blocks that CDN, nothing initialised the slider, and the global `section` padding pushed the photo off screen, so all six slides stacked down the page | High | Fixed |
 | 23 | This machine runs PHP 8.5; Laravel 11 supports 8.2 to 8.4 and emits deprecation notices under 8.5 (PDO::MYSQL_ATTR_SSL_CA). Production should use PHP 8.3 or 8.4, or the app should move to Laravel 12 | Medium | Open - deployment decision |
 | 24 | The news table had no row actions, so an administrator could not open, edit or delete an article from the list; there was no way to see donations at all, and the panel still carried Filament's default amber branding | High | Fixed |
+| 25 | No responsive rules existed: card grids, split sections, the footer and the header never reflowed, so on a phone the document was wider than the screen and content looked cut off | High | Fixed |
+| 26 | Programme pages were hard coded in `config/hocan.php`, so changing a heading, background image, body or activity list needed a developer | High | Fixed |
 
 ---
 
@@ -134,6 +136,83 @@ safety, learning, and hope.") with the second dot active.
 Hero photographs were also compressed: 13 MB down to 1.4 MB (resized to 1920px
 wide, quality 3 in ffmpeg) with the originals kept in
 `C:\laravel\backups\hocan-hero-originals`.
+
+### Mobile and tablet layout (finding 25)
+
+Neither stylesheet had rules that reflowed anything: `.card-grid` stayed at
+three columns, `.split` at two, the footer at four, and the header kept a
+275px minimum on the brand. On a 390px phone that made the document wider than
+the screen, which is why every page looked cut off rather than merely small.
+`welcome.css` also duplicated the header, navigation and footer rules, and
+because it loads after `site.css` it silently overrode them, so the responsive
+work had to be done in both places.
+
+- `public/css/filament/filament/site.css` - a responsive layer at 1024, 980,
+  900, 720, 560 and 520px: grids collapse to two and then one column, the
+  footer stacks, news items and split sections become single column, the
+  header keeps the hamburger, brand and Donate button on one row, form inputs
+  are 16px so iOS does not zoom, and buttons go full width inside `<main>`.
+  `overflow-x: clip`, `max-width: 100%` on media and `overflow-wrap` on text
+  act as guards.
+- `public/css/filament/filament/welcome.css` - the duplicated header,
+  navigation and footer blocks plus a second copy of the 980px media query were
+  deleted (backup at `C:\laravel\backups\welcome.css.bak`), so `site.css` is
+  the single owner of the site chrome. A home-specific layer then collapses
+  the hero panel, programme grid, news grid, photo stack, donate box and
+  section headings.
+- `public/css/filament/filament/site.css` - the page hero no longer hotlinks a
+  photograph from Unsplash; it uses a local image, removing a third-party
+  dependency from every inner page.
+
+Verified in Chrome with true device emulation (not just a narrow window, which
+only crops the render): at 390x844, 768x1024 and 1280x900 every page reports
+`scrollWidth` equal to the viewport and no element crossing the right edge,
+except the hero's deliberately zoomed background. The mobile menu opens with
+Home, About, Projects, News and Contact on one row, and the Donate button stays
+beside the brand.
+
+### Editable programme pages (finding 26)
+
+The six programmes - and a seventh, Peacebuilding, that lived under a separate
+config key - were an array in `config/hocan.php`. Nothing about them could be
+changed without editing PHP.
+
+- Migration `2026_11_26_120000_create_projects_table` and model
+  `app/Models/Project.php`: title, slug, summary, rich body, activity list,
+  background image, optional heading override, position and a published flag.
+- `app/Support/HtmlSanitiser.php`: an allowlist sanitiser built on DOMDocument.
+  Script, style, iframe, form and similar elements are dropped with their
+  contents, unlisted attributes are removed, `href` and `src` are limited to
+  http, https, mailto, tel and relative paths, and `target="_blank"` links get
+  `rel="noopener noreferrer"`. It runs in a model mutator, so unsafe HTML
+  cannot reach the database even if a request bypasses the form.
+- `app/Http/Controllers/ProjectController.php` plus named routes
+  (`projects.index`, `projects.show`), with unpublished programmes returning
+  404 and hidden from the list.
+- `resources/views/pages/projects.blade.php` and `project-show.blade.php`: cards
+  show the uploaded image when there is one, the detail page paints the
+  uploaded photograph behind the purple gradient as its top band, and the body
+  prints as sanitised HTML inside a `.prose` wrapper with its own typography.
+- `app/Filament/Resources/ProjectResource.php`: sections for the heading and
+  background image, the body and activity list, and publishing. Rows can be
+  dragged to reorder, the published state toggles from the table, and each row
+  has View on site, Edit and Delete.
+- `database/seeders/ProjectSeeder.php` moved the config entries into the table
+  with their original slugs, so every existing link still resolves. Seven
+  records were created: child-protection-program, parenting-education-community-outreach,
+  women-empowerment-program, education-support-for-sgbv-vac-victims,
+  sgbv-vac-awareness-prevention, refugee-migrant-support and peacebuilding.
+- `app/Providers/AppServiceProvider.php`: the Projects menu is a cached view
+  composer, invalidated by the Project model whenever a record changes, and
+  HTTPS is now forced only when `APP_URL` is already HTTPS instead of in every
+  non-local environment.
+
+Verified: 46 tests, 132 assertions passing. New coverage proves published
+programmes list and open by their old slug, unpublished ones 404 and stay out
+of the menu, ordering follows the position field, an administrator can create,
+edit and delete a programme from the panel and see it on the site, and script
+tags, `onerror` and `javascript:` links are stripped whether they arrive
+through the panel or straight into the model.
 
 ### Admin content management (finding 24)
 

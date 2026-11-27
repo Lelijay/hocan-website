@@ -16,13 +16,22 @@
             <div class="section-kicker">Project areas</div>
             <h2 class="section-title">Explore HOCAN’s core programs.</h2>
             <div class="card-grid" style="margin-top: 30px;">
-                @foreach ($projects as $project)
+                @forelse ($projects as $project)
                     <article class="card">
-                        <h3>{{ $project['title'] }}</h3>
-                        <p>{{ $project['summary'] }}</p>
-                        <a class="button button-soft" style="margin-top: 18px;" href="{{ url('/projects/'.$project['slug']) }}">Read More</a>
+                        @if ($project->heroUrl())
+                            <img class="card-media"
+                                 src="{{ $project->heroUrl() }}"
+                                 alt="{{ $project->title }}"
+                                 loading="lazy">
+                        @endif
+
+                        <h3>{{ $project->title }}</h3>
+                        <p>{{ $project->summary }}</p>
+                        <a class="button button-soft" style="margin-top: 18px;" href="{{ $project->url() }}">Read More</a>
                     </article>
-                @endforeach
+                @empty
+                    <p class="section-copy">Programme pages are being prepared. Please check back shortly.</p>
+                @endforelse
             </div>
         </div>
     </section>
