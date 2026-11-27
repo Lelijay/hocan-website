@@ -14,7 +14,9 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Loaded directly so the content() helper exists even before the
+        // composer autoloader is regenerated on a fresh server.
+        require_once app_path('Support/helpers.php');
     }
 
     public function boot(): void

@@ -63,6 +63,8 @@ control, Medium = hardening, Low = hygiene.
 | 24 | The news table had no row actions, so an administrator could not open, edit or delete an article from the list; there was no way to see donations at all, and the panel still carried Filament's default amber branding | High | Fixed |
 | 25 | No responsive rules existed: card grids, split sections, the footer and the header never reflowed, so on a phone the document was wider than the screen and content looked cut off | High | Fixed |
 | 26 | Programme pages were hard coded in `config/hocan.php`, so changing a heading, background image, body or activity list needed a developer | High | Fixed |
+| 27 | About, Contact and Donation page wording and the home page section headings were fixed in the Blade templates | Medium | Fixed |
+| 28 | Nothing prepared the application for production hosting: no HTTPS enforcement behind a proxy, no environment template, no cPanel runbook, and no way to verify a server was safe before going live | High | Fixed |
 
 ---
 
@@ -136,6 +138,64 @@ safety, learning, and hope.") with the second dot active.
 Hero photographs were also compressed: 13 MB down to 1.4 MB (resized to 1920px
 wide, quality 3 in ffmpeg) with the originals kept in
 `C:\laravel\backups\hocan-hero-originals`.
+
+### Editable page wording (finding 27)
+
+Every remaining headline and paragraph on the About, Contact and Donation pages,
+and the four section headings on the home page, was typed into a Blade
+template.
+
+- Migration `2026_11_26_130000_create_content_blocks` and model
+  `app/Models/ContentBlock.php`: key, value, label, group, type and order.
+- `app/Support/Content.php` with `content()` and `rich_content()` helpers, both
+  loaded from `AppServiceProvider::register()` so they exist even before the
+  autoloader is rebuilt. The whole table is read once and cached, and the model
+  clears that cache whenever a block changes.
+- Every template passes the wording it used to hard code as the default
+  argument, so an empty table renders the site exactly as before and a missing
+  key can never blank a paragraph.
+- `database/seeders/ContentBlockSeeder.php` seeds 33 blocks across Home, About,
+  Contact and Donation with the current wording and readable labels.
+- `app/Filament/Resources/ContentBlockResource.php`: "Page text" in the panel,
+  grouped and filterable by page. Create and delete are disabled on purpose -
+  keys are defined in code, so an administrator edits wording and can never
+  invent a key no template reads. Rich-text blocks use the same sanitiser as
+  news and programmes.
+
+Verified: 8 tests covering fallback wording on an empty database, an edited
+block appearing on the public page, home page headings, sanitisation of rich
+text, the panel edit flow, and both the allowed and refused access cases.
+
+### Production readiness (finding 28)
+
+- `app/Http/Middleware/ForceHttps.php` redirects plain HTTP to HTTPS in
+  production, exempting the payment callbacks because M-Pesa will not follow a
+  redirect and a 301 there would silently lose payments.
+- `bootstrap/app.php` trusts the forwarded headers cPanel and LiteSpeed set;
+  without that the application cannot tell an HTTPS request from an HTTP one,
+  so secure cookies and the redirect both misbehave.
+- `AppServiceProvider` forces the URL scheme only when `APP_URL` is already
+  HTTPS, instead of for every non-local environment.
+- `ADMIN_PATH` moves the panel off the guessable `/admin` address without a
+  code change.
+- `php artisan hocan:production-check` inspects the live server and fails
+  loudly on debug mode left on, a missing key, an HTTP `APP_URL`, insecure or
+  unencrypted session cookies, an unreachable database, a missing storage link,
+  unwritable directories, a leftover setup password file, no administrator
+  account, and M-Pesa configured without a callback secret.
+- `.env.production.example` documents every production value, and `.htaccess`
+  files refuse `.env`, `vendor/`, `app/` and friends, block execution of
+  anything under `/storage`, add fallback security headers, caching and
+  compression.
+- `HOCAN_CPANEL_DEPLOYMENT.md` is the full cPanel runbook: PHP version and
+  extensions, database, document root, `.env`, migrations, storage link,
+  permissions, caching, cron, HTTPS, administrator creation, gateway keys, the
+  go-live check, what the code already defends against, maintenance, and a
+  troubleshooting table.
+
+Verified: 60 tests, 159 assertions passing, including the HTTPS redirect, the
+callback exemption, the local-environment exemption, and the production check
+failing and passing in the right circumstances.
 
 ### Mobile and tablet layout (finding 25)
 

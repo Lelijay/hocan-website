@@ -10,7 +10,7 @@
             <!-- Left Headline Text -->
             <div class="give-hero-content">
                 <div class="crumb-pill">Donate & Support</div>
-                <h1 class="give-hero-title">Help protect a girl today and rebuild a future tomorrow.</h1>
+                <h1 class="give-hero-title">{{ content('donate.hero.title', 'Help protect a girl today and rebuild a future tomorrow.') }}</h1>
                 <p class="give-hero-subtitle">
                     Your giving strengthens rescue, shelter, education support, survivor care, and community outreach in Nakuru County.
                 </p>

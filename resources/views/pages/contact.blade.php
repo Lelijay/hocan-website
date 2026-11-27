@@ -6,8 +6,8 @@
     <section class="page-hero">
         <div class="section-inner">
             <div class="crumb">Contact</div>
-            <h1>Contact us and together let’s make a difference.</h1>
-            <p>Reach HOCAN’s country office for child protection, SGBV rescue, partnerships, donations, and general inquiries.</p>
+            <h1>{{ content('contact.hero.title', 'Contact us and together let’s make a difference.') }}</h1>
+            <p>{{ content('contact.hero.intro', 'Reach HOCAN’s country office for child protection, SGBV rescue, partnerships, donations, and general inquiries.') }}</p>
         </div>
     </section>
 
@@ -15,7 +15,7 @@
         <div class="section-inner split">
             <div>
                 <div class="section-kicker">HOCAN Country Office</div>
-                <h2 class="section-title">Nakuru, Kenya</h2>
+                <h2 class="section-title">{{ content('contact.office.title', 'Nakuru, Kenya') }}</h2>
                 <p class="section-copy">
                     Telephone: +254 720 550 035<br>
                     Email: info@hocan.org<br>

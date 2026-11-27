@@ -43,6 +43,27 @@ Donations
     financial records. Pledges appear the moment someone submits the donation
     form, with status "pending" until the gateway confirms the money.
 
+Page text
+    The headings and paragraphs on the About, Contact and Donation pages, and
+    the section headings on the home page. One row per piece of wording, grouped
+    by page, with a filter at the top. Open a row, change the text, save, and
+    the change appears on the website immediately.
+
+## Editing page wording
+
+1. Choose Page text on the left.
+2. Use the Page filter to show only the page you are working on, for example
+   About page.
+3. Open the row whose description matches what you want to change. The row
+   shows the current wording, so you can confirm you have the right one.
+4. Change the text and press Save.
+5. Reload the website to see it.
+
+Rows marked as rich text open a small editor with headings, bold and lists;
+plain rows are a simple box. New wording cannot be created from here, and rows
+cannot be deleted - that is deliberate, because each row is wired to a spot in
+the design. If you need a completely new section, that is a development task.
+
 ## Editing a programme page
 
 1. Choose Projects on the left, then open the programme you want.

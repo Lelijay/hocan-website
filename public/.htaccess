@@ -22,4 +22,34 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+
+    # Uploaded files are images only. Nothing under /storage may ever be
+    # executed, so a crafted upload cannot become a script.
+    RewriteRule ^storage/.*\.(php[0-9]?|phtml|phar|cgi|pl|sh)$ - [F,L,NC]
+</IfModule>
+
+# No dotfiles.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Fallback security headers for static files and early responses. The
+# application sets the same headers in App\Http\Middleware\SecurityHeaders.
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+    <FilesMatch "\.(css|js|jpg|jpeg|png|gif|webp|svg|woff2?|ttf)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+
+    <FilesMatch "\.(html|php)$">
+        Header set Cache-Control "no-store, max-age=0"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/javascript application/json image/svg+xml
 </IfModule>

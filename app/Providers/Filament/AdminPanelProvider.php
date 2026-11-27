@@ -26,7 +26,9 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            // Configurable so a deployed site can move the panel away from the
+            // well known /admin address without a code change.
+            ->path(config('hocan.admin_path', 'admin'))
             ->login()
             ->brandName('HOCAN')
             ->brandLogo(asset('images/hocan-logo.png'))

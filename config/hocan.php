@@ -5,6 +5,10 @@ return [
         'email' => env('HOCAN_CONTACT_EMAIL', 'info@hocan.org'),
     ],
 
+    // The admin panel lives at this address. Changing ADMIN_PATH in .env moves
+    // it, which removes the easiest guess an attacker can make.
+    'admin_path' => env('ADMIN_PATH', 'admin'),
+
     'projects' => [
         [
             'slug' => 'child-protection-program',

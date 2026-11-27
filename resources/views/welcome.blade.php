@@ -128,8 +128,8 @@
         </div>
 
         <div>
-            <div class="section-kicker">About HOCAN</div>
-            <h2 class="section-title">A girl-centered organization built around protection, healing, and dignity.</h2>
+            <div class="section-kicker">{{ content('home.about.kicker', 'About HOCAN') }}</div>
+            <h2 class="section-title">{{ content('home.about.title', 'A girl-centered organization built around protection, healing, and dignity.') }}</h2>
 
             <p class="section-copy">
                 Hosanna Child Advocacy Network (HOCAN) is a registered Community-Based
@@ -155,8 +155,8 @@
     <div class="section-inner">
         <div class="section-head">
             <div>
-                <div class="section-kicker">What we do</div>
-                <h2 class="section-title">Programs designed around rescue, recovery, and empowerment.</h2>
+                <div class="section-kicker">{{ content('home.programs.kicker', 'What we do') }}</div>
+                <h2 class="section-title">{{ content('home.programs.title', 'Programs designed around rescue, recovery, and empowerment.') }}</h2>
             </div>
             <p class="section-copy">
                 The future Laravel CMS will let HOCAN manage these programs from the admin dashboard.
@@ -207,8 +207,8 @@
 <section class="rescue">
     <div class="section-inner rescue-grid">
         <div>
-            <div class="section-kicker" style="color:#f7eefe">Protection response</div>
-            <h2 class="section-title">A safe pathway for girls who need urgent care.</h2>
+            <div class="section-kicker" style="color:#f7eefe">{{ content('home.rescue.kicker', 'Protection response') }}</div>
+            <h2 class="section-title">{{ content('home.rescue.title', 'A safe pathway for girls who need urgent care.') }}</h2>
             <p class="section-copy">
                 HOCAN's work should be easy to understand and easy to support. This section will later connect
                 to clear rescue centre details, referral information, and verified contact channels.
@@ -222,8 +222,8 @@
     <div class="section-inner">
         <div class="section-head">
             <div>
-                <div class="section-kicker">What's happening</div>
-                <h2 class="section-title">Recent activities and stories of transformation.</h2>
+                <div class="section-kicker">{{ content('home.news.kicker', "What's happening") }}</div>
+                <h2 class="section-title">{{ content('home.news.title', 'Recent activities and stories of transformation.') }}</h2>
             </div>
             <a class="button button-dark" href="{{ route('news.index') }}">View all news</a>
         </div>
