@@ -23,8 +23,16 @@ class PublicSiteTest extends TestCase
         $this->get('/donations/donation-form')->assertOk();
     }
 
-    public function test_a_project_page_loads_from_config(): void
+    public function test_a_project_page_loads(): void
     {
+        \App\Models\Project::create([
+            'title' => 'Child Protection Program',
+            'slug' => 'child-protection-program',
+            'summary' => 'Advocacy and safeguarding.',
+            'body' => '<p>Body</p>',
+            'is_published' => true,
+        ]);
+
         $this->get('/projects/child-protection-program')->assertOk();
     }
 
