@@ -1,2 +1,5 @@
 User-agent: *
-Disallow:
+Disallow: /manage-04697e
+Disallow: /storage/
+
+Sitemap: https://hocan.org/sitemap.xml

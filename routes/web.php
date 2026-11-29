@@ -6,6 +6,7 @@ use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\SitemapController;
 use App\Models\News;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +36,9 @@ Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('pro
 // News Routes (Handled by NewsController)
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
+
+// Search engines: one sitemap of everything public
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Contact Page Routes
 Route::view('/contact', 'pages.contact')->name('contact.show');
