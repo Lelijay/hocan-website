@@ -27,3 +27,8 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Archives and dependency dumps must never be committed
+*.zip
+*.tar.gz
+vendor/
