@@ -49,12 +49,13 @@ class UserResource extends Resource
                         TextInput::make('password')
                             ->password()
                             ->revealable()
-                            ->minLength(10)
+                            ->minLength(12)
+                            ->rules([\Illuminate\Validation\Rules\Password::default()])
                             ->required(fn (string $operation) => $operation === 'create')
                             ->dehydrated(fn (?string $state) => filled($state))
                             ->helperText(fn (string $operation) => $operation === 'create'
-                                ? 'At least 10 characters. Tell the person to change it after their first sign-in.'
-                                : 'Leave empty to keep the current password.')
+                                ? 'At least 12 characters, with upper and lower case, a number and a symbol. Tell the person to change it after their first sign-in.'
+                                : 'Leave empty to keep the current password. Changing it signs them out everywhere else.')
                             ->columnSpanFull(),
                     ])
                     ->columns(2),

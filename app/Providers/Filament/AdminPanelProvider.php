@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -31,6 +32,13 @@ class AdminPanelProvider extends PanelProvider
             ->path(config('hocan.admin_path', 'admin'))
             ->login()
             ->brandName('HOCAN')
+            // Every administrator must enrol an authenticator app. A stolen
+            // password alone then cannot open the panel.
+            ->multiFactorAuthentication([
+                AppAuthentication::make()
+                    ->recoverable()
+                    ->brandName('HOCAN'),
+            ], isRequired: fn (): bool => ! app()->environment('testing'))
             ->brandLogo(asset('images/hocan-logo.png'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('favicon.ico'))

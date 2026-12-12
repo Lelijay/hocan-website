@@ -42,7 +42,7 @@ class UserAdminTest extends TestCase
             ->fillForm([
                 'name' => 'Grace Wanjiru',
                 'email' => 'grace@hocan.org',
-                'password' => 'a-long-password-123',
+                'password' => 'A-long-Password-123!',
                 'is_admin' => true,
             ])
             ->call('create')
@@ -52,8 +52,8 @@ class UserAdminTest extends TestCase
 
         $this->assertNotNull($created);
         $this->assertTrue($created->is_admin);
-        $this->assertNotSame('a-long-password-123', $created->password, 'Password must be stored hashed');
-        $this->assertTrue(Hash::check('a-long-password-123', $created->password));
+        $this->assertNotSame('A-long-Password-123!', $created->password, 'Password must be stored hashed');
+        $this->assertTrue(Hash::check('A-long-Password-123!', $created->password));
     }
 
     public function test_a_password_can_be_changed_without_touching_the_rest(): void
@@ -64,11 +64,11 @@ class UserAdminTest extends TestCase
         $user->forceFill(['is_admin' => true])->save();
 
         Livewire::test(EditUser::class, ['record' => $user->getRouteKey()])
-            ->fillForm(['password' => 'another-long-password'])
+            ->fillForm(['password' => 'Another-Long-Password-2026!'])
             ->call('save')
             ->assertHasNoFormErrors();
 
-        $this->assertTrue(Hash::check('another-long-password', $user->fresh()->password));
+        $this->assertTrue(Hash::check('Another-Long-Password-2026!', $user->fresh()->password));
     }
 
     public function test_an_admin_cannot_delete_themselves(): void
