@@ -21,6 +21,7 @@ class PaystackController extends Controller
             'name' => ['nullable', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150'],
             'amount' => ['required', 'numeric', 'min:10', 'max:150000'],
+            'frequency' => ['nullable', 'in:one_time,monthly'],
             'purpose' => ['nullable', 'string', 'max:100'],
             'note' => ['nullable', 'string', 'max:500'],
         ]);
@@ -31,6 +32,8 @@ class PaystackController extends Controller
             'phone' => null,
             'amount' => $validated['amount'],
             'currency' => 'KES',
+            'frequency' => $validated['frequency'] ?? Donation::FREQUENCY_ONE_TIME,
+            'is_recurring' => ($validated['frequency'] ?? '') === Donation::FREQUENCY_MONTHLY,
             'purpose' => $validated['purpose'] ?? null,
             'note' => $validated['note'] ?? null,
             'payment_method' => Donation::METHOD_PAYSTACK,

@@ -19,6 +19,14 @@ class Donation extends Model
 
     public const METHOD_PAYSTACK = 'paystack';
 
+    public const METHOD_PAYPAL = 'paypal';
+
+    public const FREQUENCY_ONE_TIME = 'one_time';
+
+    public const FREQUENCY_MONTHLY = 'monthly';
+
+    public const FREQUENCIES = [self::FREQUENCY_ONE_TIME, self::FREQUENCY_MONTHLY];
+
     /**
      * The attributes that are mass assignable.
      *
@@ -35,6 +43,9 @@ class Donation extends Model
         'phone',
         'amount',
         'currency',
+        'frequency',
+        'is_recurring',
+        'recurring_plan',
         'purpose',
         'note',
         'payment_method',
@@ -52,6 +63,7 @@ class Donation extends Model
      */
     protected $casts = [
         'amount' => 'decimal:2',
+        'is_recurring' => 'boolean',
         'paid_at' => 'datetime',
     ];
 

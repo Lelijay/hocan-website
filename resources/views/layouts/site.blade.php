@@ -9,9 +9,54 @@
     <title>@yield('title', 'HOCAN | Hosanna Child Advocacy Network')</title>
     <meta name="description" content="@yield('description', 'Hosanna Child Advocacy Network protects girls, adolescents, and children affected by SGBV through rescue, shelter, education, and community advocacy.')">
 
+    {{-- Link previews on WhatsApp and Facebook read these. --}}
+    <meta property="og:site_name" content="HOCAN">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    @hasSection('og_title')
+        <meta property="og:title" content="@yield('og_title')">
+    @else
+        <meta property="og:title" content="@yield('title', 'HOCAN | Hosanna Child Advocacy Network')">
+    @endif
+    <meta property="og:description" content="@yield('og_description', 'Rescue, shelter, education and advocacy for girls and children in Nakuru County, Kenya.')">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="@yield('og_image', asset('images/hocan-logo.png'))">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="{{ url()->current() }}">
+
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Stack for page-specific CSS --}}
     @stack('styles')
+
+    <style>
+        /* Newsletter strip and year filter: small, page-level styles that do
+           not need a full asset build. */
+        .newsletter-strip {
+            display: flex; gap: 24px; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; padding: 4px 0 26px; margin-bottom: 26px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+        }
+        .newsletter-strip h3 { margin: 0 0 4px; font-size: 1.12rem; color: #fff; }
+        .newsletter-strip p { margin: 0; color: rgba(255, 255, 255, 0.72); font-size: 0.92rem; max-width: 46ch; }
+        .newsletter-strip form { display: flex; gap: 8px; flex-wrap: wrap; }
+        .newsletter-strip input[type="email"] {
+            min-width: 250px; padding: 12px 14px; border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.08); color: #fff;
+        }
+        .newsletter-strip input[type="email"]::placeholder { color: rgba(255, 255, 255, 0.6); }
+        .hp-field { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+        .newsletter-note { font-size: 0.9rem; margin: 6px 0 0; color: #e3d8f6; }
+        .newsletter-error { color: #ffb4b4; }
+
+        .year-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 22px; }
+        .year-chip {
+            padding: 7px 14px; border-radius: 999px; text-decoration: none;
+            border: 1px solid #ded7e8; color: #3f2a63; font-size: 0.9rem; font-weight: 600;
+        }
+        .year-chip:hover { background: #f3eefb; }
+        .year-chip.active { background: #2f1a4f; border-color: #2f1a4f; color: #fff; }
+    </style>
 </head>
 
 <body>
@@ -66,6 +111,25 @@
 
     <footer class="site-footer">
         <div class="section-inner">
+            <div class="newsletter-strip">
+                <div>
+                    <h3>One update a month</h3>
+                    <p>Short stories from the centre and where your giving went. No spam, unsubscribe any time.</p>
+                </div>
+                <form method="POST" action="{{ route('newsletter.store') }}">
+                    @csrf
+                    <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <input type="email" name="newsletter_email" required placeholder="Your email address" aria-label="Email address">
+                    <button type="submit" class="button button-accent">Subscribe</button>
+                </form>
+            </div>
+            @if (session('newsletter_status'))
+                <p class="newsletter-note">{{ session('newsletter_status') }}</p>
+            @endif
+            @error('newsletter_email')
+                <p class="newsletter-note newsletter-error">{{ $message }}</p>
+            @enderror
+
             <div class="footer-grid">
                 <div>
                     <img class="footer-brand" src="{{ asset('images/hocan-logo.png') }}" alt="HOCAN logo">

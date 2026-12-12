@@ -23,6 +23,7 @@ class DonationController extends Controller
             'email' => ['required', 'email', 'max:160'],
             'phone' => ['nullable', 'string', 'max:32'],
             'amount' => ['required', 'numeric', 'min:10', 'max:1000000'],
+            'frequency' => ['nullable', 'in:one_time,monthly'],
             'purpose' => ['required', 'string', 'max:120'],
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
@@ -35,6 +36,8 @@ class DonationController extends Controller
             'phone' => $phone,
             'amount' => $validated['amount'],
             'currency' => 'KES',
+            'frequency' => $validated['frequency'] ?? Donation::FREQUENCY_ONE_TIME,
+            'is_recurring' => ($validated['frequency'] ?? '') === Donation::FREQUENCY_MONTHLY,
             'purpose' => $validated['purpose'],
             'note' => $validated['note'] ?? null,
             'payment_method' => filled($phone) ? Donation::METHOD_MPESA : Donation::METHOD_PAYSTACK,

@@ -1,5 +1,10 @@
 @extends('layouts.site')
 
+@section('title', $news->title.' | HOCAN')
+@section('og_type', 'article')
+@section('og_title', $news->title)
+@section('og_description', \Illuminate\Support\Str::limit(strip_tags($news->content), 160))
+
 @section('content')
 <div class="container mx-auto py-8 px-4 max-w-5xl">
     

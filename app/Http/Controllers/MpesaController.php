@@ -22,6 +22,7 @@ class MpesaController extends Controller
             'email' => ['nullable', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:20'],
             'amount' => ['required', 'numeric', 'min:10', 'max:150000'],
+            'frequency' => ['nullable', 'in:one_time,monthly'],
             'purpose' => ['nullable', 'string', 'max:100'],
             'note' => ['nullable', 'string', 'max:500'],
         ]);
@@ -38,6 +39,8 @@ class MpesaController extends Controller
             'phone' => $phone,
             'amount' => $validated['amount'],
             'currency' => 'KES',
+            'frequency' => $validated['frequency'] ?? Donation::FREQUENCY_ONE_TIME,
+            'is_recurring' => ($validated['frequency'] ?? '') === Donation::FREQUENCY_MONTHLY,
             'purpose' => $validated['purpose'] ?? null,
             'note' => $validated['note'] ?? null,
             'payment_method' => Donation::METHOD_MPESA,

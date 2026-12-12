@@ -30,6 +30,12 @@
                 <div class="give-card" id="give-card">
                     <div id="status-banner" class="give-status" style="display:none;"></div>
 
+                    <div class="frequency-row" role="group" aria-label="Giving frequency">
+                        <button type="button" class="freq-chip active" data-frequency="one_time">Give once</button>
+                        <button type="button" class="freq-chip" data-frequency="monthly">Give monthly</button>
+                    </div>
+                    <p class="freq-note" id="freq-note">A single gift, processed now.</p>
+
                     <div class="method-tabs">
                         <button type="button" class="method-tab active" data-method="mpesa">
     <img src="{{ asset('images/mpesa.jpg') }}" alt="M-Pesa" class="method-logo">
@@ -42,6 +48,7 @@
                     <!-- M-Pesa form -->
                     <form id="donation-form" class="give-form">
                         @csrf
+                        <input type="hidden" name="frequency" id="frequency-input" value="one_time">
                         <label class="give-label">Amount (KES)</label>
                         <div class="give-amount-row">
                             <span class="give-currency">KES</span>
@@ -455,6 +462,14 @@
         .method-tabs { display: flex; gap: 8px; margin-bottom: 24px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 4px; background: #f9fafb; }
         .method-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; border: 0; border-radius: 7px; background: transparent; font-weight: 700; font-size: 0.95rem; color: #6b7280; cursor: pointer; }
         .method-tab.active { background: #ffffff; color: #111827; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+
+        .frequency-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .freq-chip {
+            flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #e5e7eb;
+            background: #ffffff; font-weight: 700; font-size: 0.9rem; color: #6b7280; cursor: pointer;
+        }
+        .freq-chip.active { background: #2f1a4f; border-color: #2f1a4f; color: #ffffff; }
+        .freq-note { font-size: 0.8rem; color: #6b7280; margin: 0 0 16px; }
         .give-label { display: block; font-size: 0.8rem; font-weight: 750; text-transform: uppercase; color: #6b7280; margin-bottom: 8px; }
         .give-amount-row { display: flex; align-items: baseline; gap: 8px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 16px; background: #f9fafb; }
         .give-currency { font-weight: 700; color: #6b7280; }
@@ -488,6 +503,19 @@
 
     <script>
         // ===== Tab switching =====
+        document.querySelectorAll('.freq-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.freq-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+
+                const value = chip.dataset.frequency;
+                document.getElementById('frequency-input').value = value;
+                document.getElementById('freq-note').textContent = value === 'monthly'
+                    ? 'A monthly pledge. Card gifts renew automatically; for M-Pesa our team will call you to set up a standing order.'
+                    : 'A single gift, processed now.';
+            });
+        });
+
         document.querySelectorAll('.method-tab').forEach(tab => {
             tab.addEventListener('click', function () {
                 document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
@@ -632,6 +660,7 @@
                 formData.append('amount', amount);
                 formData.append('purpose', purpose);
                 formData.append('note', note);
+                formData.append('frequency', document.getElementById('frequency-input').value);
 
                 const res = await fetch("{{ route('paystack.initialize') }}", {
                     method: 'POST',

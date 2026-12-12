@@ -52,6 +52,12 @@ class DonationResource extends Resource
                     ->badge()
                     ->color('gray'),
 
+                TextColumn::make('frequency')
+                    ->label('Giving')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => $state === 'monthly' ? 'Monthly' : 'One-time')
+                    ->color(fn (string $state): string => $state === 'monthly' ? 'success' : 'gray'),
+
                 TextColumn::make('phone')
                     ->label('Phone')
                     ->searchable()

@@ -4,6 +4,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SitemapController;
@@ -43,8 +44,12 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 // Contact Page Routes
 Route::view('/contact', 'pages.contact')->name('contact.show');
 Route::post('/contact', [ContactController::class, 'submit'])
-    ->middleware('throttle:5,1')
+    ->middleware('throttle:6,1')
     ->name('contact.submit');
+
+Route::post('/newsletter', [NewsletterController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('newsletter.store');
 
 // Donations
 Route::view('/donations/donation-form', 'pages.donate')->name('donations.donation-form');
