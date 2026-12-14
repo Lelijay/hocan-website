@@ -69,11 +69,9 @@
 
                         <label class="give-label" style="margin-top: 20px;">Fund</label>
                         <select name="purpose" class="give-select">
-                            <option value="Where it is needed most" selected>Where it is needed most</option>
-                            <option>Emergency shelter</option>
-                            <option>Education support</option>
-                            <option>SGBV Rescue Centre</option>
-                            <option>Community outreach</option>
+                            @foreach($funds as $fund)
+                                <option value="{{ $fund }}" @selected($loop->first)>{{ $fund }}</option>
+                            @endforeach
                         </select>
 
                         <div class="give-divider"></div>
@@ -106,11 +104,9 @@
 
                         <label class="give-label" style="margin-top: 20px;">Fund</label>
                         <select id="pp-purpose-input" class="give-select">
-                            <option value="Where it is needed most" selected>Where it is needed most</option>
-                            <option>Emergency shelter</option>
-                            <option>Education support</option>
-                            <option>SGBV Rescue Centre</option>
-                            <option>Community outreach</option>
+                            @foreach($funds as $fund)
+                                <option value="{{ $fund }}" @selected($loop->first)>{{ $fund }}</option>
+                            @endforeach
                         </select>
 
                         <div id="pp-status" class="give-status" style="display:none;"></div>

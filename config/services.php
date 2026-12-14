@@ -67,4 +67,9 @@ return [
         // Only what the donor sees next to the amount input.
         'symbol' => env('PAYPAL_SYMBOL', '$'),
     ],
+    'health' => [
+        // Shared secret the uptime monitor sends in X-Health-Token when it
+        // posts its report to /health-report.
+        'token' => env('HEALTH_TOKEN'),
+    ],
 ];

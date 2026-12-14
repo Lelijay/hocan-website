@@ -32,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'mpesa/callback',
             'paystack/webhook',
             'paypal/webhook',
+            'health-report',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

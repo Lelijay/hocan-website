@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DonationController;
+use App\Http\Controllers\HealthReportController;
 use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsletterController;
@@ -68,6 +69,10 @@ Route::get('/paystack/callback', [PaystackController::class, 'callback'])
 
 Route::post('/paystack/webhook', [PaystackController::class, 'webhook'])
     ->name('paystack.webhook');
+
+// Site monitor report (posted by the uptime monitor with a shared token)
+Route::post('/health-report', [HealthReportController::class, 'store'])
+    ->name('health.report');
 
 // Payment Gateways (PayPal)
 Route::post('/paypal/initialize', [PayPalController::class, 'initialize'])

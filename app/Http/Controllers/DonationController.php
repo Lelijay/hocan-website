@@ -12,6 +12,20 @@ use Illuminate\Support\Facades\Log;
 class DonationController extends Controller
 {
     /**
+     * Shown in the fund dropdown until an administrator edits the
+     * "Donate: fund list" block under Page text.
+     *
+     * @var array<int, string>
+     */
+    private const DEFAULT_FUNDS = [
+        'Where it is needed most',
+        'Emergency shelter',
+        'Education support',
+        'SGBV Rescue Centre',
+        'Community outreach',
+    ];
+
+    /**
      * The donation page. PayPal only appears once its credentials are set, so a
      * half-configured deployment never shows a button that cannot work.
      */
@@ -22,6 +36,7 @@ class DonationController extends Controller
             'paypalClientId' => $paypal->clientId(),
             'paypalCurrency' => $paypal->currency(),
             'paypalSymbol' => config('services.paypal.symbol', '$'),
+            'funds' => content_list('donate.funds.options', self::DEFAULT_FUNDS),
         ]);
     }
 

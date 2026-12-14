@@ -77,6 +77,7 @@ class ContentBlockSeeder extends Seeder
 
             // ---------------- Donation page ----------------
             ['key' => 'donate.hero.title', 'label' => 'Donate: page heading', 'group' => 'Donation page', 'type' => 'text', 'value' => 'Help protect a girl today and rebuild a future tomorrow.'],
+            ['key' => 'donate.funds.options', 'label' => 'Donate: fund list (one per line)', 'group' => 'Donation page', 'type' => 'textarea', 'value' => "Where it is needed most\nEmergency shelter\nEducation support\nSGBV Rescue Centre\nCommunity outreach"],
         ];
     }
 }

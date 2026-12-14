@@ -47,4 +47,28 @@ class Content
     {
         Cache::forget('content.blocks');
     }
+
+    /**
+     * A block whose value is a list, one item per line.
+     *
+     * Administrators manage such a list by editing the block's text, so the
+     * caller passes the defaults that ship in code and gets them back whenever
+     * the block is missing or blank.
+     *
+     * @param  array<int, string>  $default
+     * @return array<int, string>
+     */
+    public static function getList(string $key, array $default = []): array
+    {
+        $raw = self::get($key, '');
+
+        if ($raw === '') {
+            return $default;
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', $raw) ?: [];
+        $items = array_values(array_filter(array_map(static fn ($line) => trim((string) $line), $lines), static fn ($line) => $line !== ''));
+
+        return $items === [] ? $default : $items;
+    }
 }
