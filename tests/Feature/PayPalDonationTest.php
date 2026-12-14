@@ -129,6 +129,19 @@ class PayPalDonationTest extends TestCase
         $this->assertNull($donation->provider_reference);
     }
 
+    public function test_the_switch_can_hide_paypal_even_with_credentials_present(): void
+    {
+        config(['services.paypal.enabled' => false]);
+
+        $this->get('/donations/donation-form')
+            ->assertOk()
+            ->assertDontSee('id="paypal-panel"', false);
+
+        $this->postJson('/paypal/initialize', ['amount' => 10])->assertStatus(503);
+
+        $this->assertSame(0, Donation::count());
+    }
+
     public function test_monthly_giving_is_refused_for_paypal(): void
     {
         $this->fakePayPal();

@@ -37,6 +37,15 @@ class PayPalService
         return $this->clientId !== '' && $this->clientSecret !== '';
     }
 
+    /**
+     * Configured and switched on. A deactivated PayPal account keeps its REST
+     * credentials working, so credentials alone do not mean it can take money.
+     */
+    public function isEnabled(): bool
+    {
+        return $this->isConfigured() && (bool) config('services.paypal.enabled', true);
+    }
+
     public function currency(): string
     {
         return (string) config('services.paypal.currency', 'USD');

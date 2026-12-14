@@ -55,6 +55,11 @@ return [
     'callback_url' => env('PAYSTACK_CALLBACK_URL'),
 ],
     'paypal' => [
+        // The site has an account switch of its own: even with credentials in
+        // place, setting PAYPAL_ENABLED=false hides the PayPal tab and refuses
+        // its endpoints (an account can be there and still not be able to take
+        // payments).
+        'enabled' => (bool) env('PAYPAL_ENABLED', true),
         // sandbox or live. The live client ID/secret pair only works against
         // api-m.paypal.com. Never expose the secret to the browser.
         'mode' => env('PAYPAL_MODE', 'sandbox'),

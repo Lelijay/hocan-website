@@ -30,9 +30,9 @@ class PayPalController extends Controller
      */
     public function initialize(Request $request): JsonResponse
     {
-        if (! $this->paypal->isConfigured()) {
+        if (! $this->paypal->isEnabled()) {
             return response()->json([
-                'message' => 'PayPal is not available at the moment. Please use M-Pesa or card.',
+                'message' => 'PayPal is not available at the moment. Please use M-Pesa.',
             ], 503);
         }
 

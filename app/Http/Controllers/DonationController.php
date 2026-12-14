@@ -32,7 +32,7 @@ class DonationController extends Controller
     public function create(PayPalService $paypal): View
     {
         return view('pages.donate', [
-            'paypalEnabled' => $paypal->isConfigured(),
+            'paypalEnabled' => $paypal->isEnabled(),
             'paypalClientId' => $paypal->clientId(),
             'paypalCurrency' => $paypal->currency(),
             'paypalSymbol' => config('services.paypal.symbol', '$'),
