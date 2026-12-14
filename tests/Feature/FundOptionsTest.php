@@ -10,6 +10,18 @@ class FundOptionsTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The fund dropdown sits in the PayPal panel, which only renders when
+        // PayPal is configured.
+        config([
+            'services.paypal.client_id' => 'test-client-id',
+            'services.paypal.client_secret' => 'test-client-secret',
+        ]);
+    }
+
     public function test_the_dropdown_falls_back_to_the_built_in_funds(): void
     {
         $this->get('/donations/donation-form')

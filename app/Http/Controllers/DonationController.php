@@ -37,6 +37,12 @@ class DonationController extends Controller
             'paypalCurrency' => $paypal->currency(),
             'paypalSymbol' => config('services.paypal.symbol', '$'),
             'funds' => content_list('donate.funds.options', self::DEFAULT_FUNDS),
+            // The M-Pesa tab shows the STK form only when Daraja is wired up;
+            // until then it gives the Paybill instructions instead.
+            'mpesaStkEnabled' => filled(config('services.mpesa.consumer_key'))
+                && filled(config('services.mpesa.shortcode')),
+            'mpesaPaybill' => content('donate.mpesa.paybill', '4009793'),
+            'mpesaAccount' => content('donate.mpesa.account', 'HOCAN'),
         ]);
     }
 

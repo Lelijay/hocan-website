@@ -51,8 +51,10 @@
 </button>
                     </div>
 
-                    <!-- M-Pesa form -->
-                    <form id="donation-form" class="give-form" style="{{ ($paypalEnabled ?? false) ? 'display:none;' : '' }}">
+                    <!-- M-Pesa panel: STK form once Daraja is configured, Paybill how-to until then -->
+                    <div id="mpesa-panel" style="{{ ($paypalEnabled ?? false) ? 'display:none;' : '' }}">
+                    @if($mpesaStkEnabled ?? false)
+                    <form id="donation-form" class="give-form">
                         @csrf
                         <input type="hidden" name="frequency" id="frequency-input" value="one_time">
                         <label class="give-label">Amount (KES)</label>
@@ -85,6 +87,33 @@
                         <button class="button button-accent give-submit-btn" type="submit" id="donate-btn">Donate via M-Pesa</button>
                         <p class="give-footnote">You'll receive an M-Pesa prompt on your phone to complete this gift.</p>
                     </form>
+                    @else
+                    <div class="paybill-card">
+                        <p class="paybill-kicker">Pay by M-Pesa</p>
+                        <h3 class="paybill-title">Give straight to HOCAN's Paybill</h3>
+
+                        <div class="paybill-row">
+                            <span class="paybill-label">Paybill number</span>
+                            <span class="paybill-value" id="paybill-number">{{ $mpesaPaybill }}</span>
+                            <button type="button" class="paybill-copy" data-copy="paybill-number">Copy</button>
+                        </div>
+                        <div class="paybill-row">
+                            <span class="paybill-label">Account number</span>
+                            <span class="paybill-value" id="paybill-account">{{ $mpesaAccount }}</span>
+                            <button type="button" class="paybill-copy" data-copy="paybill-account">Copy</button>
+                        </div>
+
+                        <ol class="paybill-steps">
+                            <li>Open M-Pesa on your phone, choose <strong>Lipa na M-Pesa</strong>, then <strong>Pay Bill</strong>.</li>
+                            <li>Business number: <strong>{{ $mpesaPaybill }}</strong></li>
+                            <li>Account number: <strong>{{ $mpesaAccount }}</strong></li>
+                            <li>Enter the amount and your M-Pesa PIN, then confirm.</li>
+                        </ol>
+
+                        <p class="give-footnote">For a receipt by email, send the M-Pesa confirmation message to <a href="mailto:{{ config('hocan.contact.email') }}">{{ config('hocan.contact.email') }}</a>.</p>
+                    </div>
+                    @endif
+                    </div>
 
                                         @if($paypalEnabled ?? false)
                     <!-- PayPal panel -->
@@ -479,6 +508,17 @@
         .trust-icon { display: inline-flex; align-items: center; }
         .trust-icon svg { stroke: currentColor; }
 
+        /* Paybill how-to (used while Daraja STK is not configured) */
+        .paybill-card { background: #f6fbf7; border: 1px solid #cfe8d5; border-radius: 12px; padding: 20px; }
+        .paybill-kicker { margin: 0 0 4px; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #2f6b46; font-weight: 700; }
+        .paybill-title { margin: 0 0 16px; font-size: 1.2rem; }
+        .paybill-row { display: flex; align-items: center; gap: 10px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+        .paybill-label { font-size: 0.8rem; color: #6b7280; flex: 0 0 42%; }
+        .paybill-value { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.04em; flex: 1; }
+        .paybill-copy { border: 1px solid #d1d5db; background: #fff; border-radius: 6px; padding: 6px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; color: #374151; }
+        .paybill-copy:hover { background: #f3f4f6; }
+        .paybill-steps { margin: 16px 0 4px; padding-left: 20px; font-size: 0.92rem; line-height: 1.7; color: #374151; }
+
         /* Responsive Breakpoints */
         @media (max-width: 992px) {
             .give-hero-container { grid-template-columns: 1fr; gap: 35px; }
@@ -498,7 +538,7 @@
 
                 const panels = {
                     paypal: 'paypal-panel',
-                    mpesa: 'donation-form',
+                    mpesa: 'mpesa-panel',
                 };
 
                 Object.values(panels).forEach(id => {
@@ -511,6 +551,7 @@
             });
         });
 
+        @if($mpesaStkEnabled ?? false)
         // ===== M-Pesa amount chips =====
         document.querySelectorAll('#donation-form .amount-chip').forEach(chip => {
             chip.addEventListener('click', function () {
@@ -591,6 +632,8 @@
             }, 3000);
         }
 
+        @endif
+
         // ===== Shared success state =====
         function showSuccessState(receipt, amount, currency = 'KES') {
             const card = document.getElementById('give-card');
@@ -610,6 +653,23 @@
                 </div>
             `;
         }
+
+        // ===== Paybill copy buttons =====
+        document.querySelectorAll('.paybill-copy').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const source = document.getElementById(this.dataset.copy);
+                const text = source ? source.textContent.trim() : '';
+
+                try {
+                    await navigator.clipboard.writeText(text);
+                    this.textContent = 'Copied';
+                } catch (error) {
+                    this.textContent = 'Select and copy';
+                }
+
+                setTimeout(() => { this.textContent = 'Copy'; }, 1600);
+            });
+        });
 
         @if($paypalEnabled ?? false)
         // ===== PayPal =====
