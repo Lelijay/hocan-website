@@ -156,6 +156,10 @@ class PayPalDonationTest extends TestCase
         $this->assertNotNull($donation->paid_at);
         $this->assertSame('donor@example.com', $donation->email);
         $this->assertSame('Grace', $donation->name);
+
+        // PayPal answers MALFORMED_REQUEST_JSON when the capture body is empty.
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/capture')
+            && $request->body() === '{}');
     }
 
     public function test_a_second_capture_of_a_paid_donation_does_not_charge_again(): void

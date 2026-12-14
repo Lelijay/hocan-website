@@ -118,6 +118,9 @@ class PayPalService
     /**
      * Capture an approved order. This is the only place money is taken.
      *
+     * PayPal rejects an empty POST here with MALFORMED_REQUEST_JSON, so the
+     * body is sent as an explicit empty JSON object.
+     *
      * @return array<string, mixed>
      */
     public function captureOrder(string $orderId): array
@@ -125,6 +128,7 @@ class PayPalService
         $response = Http::withToken($this->accessToken())
             ->acceptJson()
             ->withHeaders(['Prefer' => 'return=representation'])
+            ->withBody('{}', 'application/json')
             ->post($this->baseUrl.'/v2/checkout/orders/'.rawurlencode($orderId).'/capture');
 
         if (! $response->successful()) {

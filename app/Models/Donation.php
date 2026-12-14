@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\DonationCompleted;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -92,12 +93,20 @@ class Donation extends Model
      */
     public function markCompleted(?string $providerReference = null, ?string $description = null): void
     {
+        $wasCompleted = $this->status === self::STATUS_COMPLETED;
+
         $this->update([
             'status' => self::STATUS_COMPLETED,
             'provider_reference' => $providerReference ?: $this->provider_reference,
             'result_desc' => $description ?: $this->result_desc,
             'paid_at' => $this->paid_at ?? now(),
         ]);
+
+        // Only the transition into "completed" thanks the donor; a duplicate
+        // webhook or a retried capture must not send a second receipt.
+        if (! $wasCompleted && $this->status === self::STATUS_COMPLETED) {
+            DonationCompleted::dispatch($this);
+        }
     }
 
     public function markFailed(?string $description = null): void

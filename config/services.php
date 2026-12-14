@@ -72,4 +72,13 @@ return [
         // posts its report to /health-report.
         'token' => env('HEALTH_TOKEN'),
     ],
+    'sms' => [
+        // Donation acknowledgements go out only when this is switched on and
+        // the Africa's Talking credentials are present.
+        'enabled' => (bool) env('SMS_ENABLED', false),
+        'username' => env('SMS_USERNAME'),
+        'api_key' => env('SMS_API_KEY'),
+        'sender_id' => env('SMS_SENDER_ID'),
+        'endpoint' => env('SMS_ENDPOINT', 'https://api.africastalking.com/version1/messaging'),
+    ],
 ];

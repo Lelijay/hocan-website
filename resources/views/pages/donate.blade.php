@@ -422,8 +422,7 @@
 .method-tab[data-method="mpesa"] .method-logo {
     width: 100%;
     height: 100%;
-    object-fit: contain; /* Keep the logo whole at any tab width */
-    background: #fff;
+    object-fit: cover; /* Fills the tab, as the wider image tabs did before */
     display: block;
     border-radius: 6px;
     transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
