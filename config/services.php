@@ -54,5 +54,15 @@ return [
     'secret_key' => env('PAYSTACK_SECRET_KEY'),
     'callback_url' => env('PAYSTACK_CALLBACK_URL'),
 ],
-
+    'paypal' => [
+        // sandbox or live. The live client ID/secret pair only works against
+        // api-m.paypal.com. Never expose the secret to the browser.
+        'mode' => env('PAYPAL_MODE', 'sandbox'),
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+        // Created under the REST app's webhooks. Without it, callbacks are refused.
+        'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+        // PayPal does not support KES, so orders are charged in USD.
+        'currency' => env('PAYPAL_CURRENCY', 'USD'),
+    ],
 ];

@@ -3,12 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Models\Donation;
+use App\Services\PayPalService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class DonationController extends Controller
 {
+    /**
+     * The donation page. PayPal only appears once its credentials are set, so a
+     * half-configured deployment never shows a button that cannot work.
+     */
+    public function create(PayPalService $paypal): View
+    {
+        return view('pages.donate', [
+            'paypalEnabled' => $paypal->isConfigured(),
+            'paypalClientId' => $paypal->clientId(),
+            'paypalCurrency' => $paypal->currency(),
+        ]);
+    }
+
     /**
      * Record a donation pledge from the public form.
      *

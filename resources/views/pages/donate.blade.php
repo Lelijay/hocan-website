@@ -43,6 +43,11 @@
                         <button type="button" class="method-tab" data-method="card">
     <img src="{{ asset('images/card2.jpg') }}" alt="Card / Bank" class="method-logo">
 </button>
+                        @if($paypalEnabled ?? false)
+                        <button type="button" class="method-tab" data-method="paypal">
+                            <span class="paypal-wordmark">Pay<span>Pal</span></span>
+                        </button>
+                        @endif
                     </div>
 
                     <!-- M-Pesa form -->
@@ -130,6 +135,45 @@
                             <p class="give-footnote">You'll be securely redirected to enter your card details.</p>
                         </div>
                     </div>
+
+                    @if($paypalEnabled ?? false)
+                    <!-- PayPal panel -->
+                    <div id="paypal-panel" style="display:none;">
+                        <label class="give-label">Amount ({{ $paypalCurrency }})</label>
+                        <div class="give-amount-row">
+                            <span class="give-currency">{{ $paypalCurrency }}</span>
+                            <input type="number" id="pp-amount-input" class="give-amount-input" placeholder="0" min="1" step="1">
+                        </div>
+                        <div class="give-amount-quick">
+                            <button type="button" class="amount-chip pp-chip" data-amount="5">5</button>
+                            <button type="button" class="amount-chip pp-chip" data-amount="10">10</button>
+                            <button type="button" class="amount-chip pp-chip" data-amount="25">25</button>
+                            <button type="button" class="amount-chip pp-chip" data-amount="50">50</button>
+                            <button type="button" class="amount-chip pp-chip" data-amount="100">100</button>
+                        </div>
+
+                        <label class="give-label" style="margin-top: 20px;">Fund</label>
+                        <select id="pp-purpose-input" class="give-select">
+                            <option value="Where it is needed most" selected>Where it is needed most</option>
+                            <option>Emergency shelter</option>
+                            <option>Education support</option>
+                            <option>SGBV Rescue Centre</option>
+                            <option>Community outreach</option>
+                        </select>
+
+                        <div class="give-divider"></div>
+
+                        <label class="give-label">Your details</label>
+                        <input type="text" id="pp-name-input" class="give-input" placeholder="Full name (optional)">
+                        <input type="email" id="pp-email-input" class="give-input" placeholder="Email address (optional)">
+                        <textarea id="pp-note-input" class="give-input" placeholder="Optional note" rows="2"></textarea>
+
+                        <div id="pp-status" class="give-status" style="display:none;"></div>
+                        <button type="button" class="button button-accent give-submit-btn" id="pp-continue">Continue with PayPal</button>
+                        <div id="paypal-buttons" style="display:none;"></div>
+                        <p class="give-footnote">Gifts made through PayPal are charged in {{ $paypalCurrency }}. You will be asked to sign in to PayPal to approve.</p>
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -491,6 +535,10 @@
         .success-copy { color: #6b7280; line-height: 1.6; max-width: 420px; margin: 0 auto 20px; }
         .success-receipt { display: inline-flex; flex-direction: column; gap: 4px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 20px; margin-bottom: 24px; }
 
+        /* PayPal tab label (no logo asset for it yet) */
+        .paypal-wordmark { font-weight: 800; font-style: italic; font-size: 1.1rem; letter-spacing: -0.02em; color: #003087; }
+        .paypal-wordmark span { color: #009cde; }
+
         /* Responsive Breakpoints */
         @media (max-width: 992px) {
             .give-hero-container { grid-template-columns: 1fr; gap: 35px; }
@@ -520,12 +568,22 @@
             tab.addEventListener('click', function () {
                 document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
                 this.classList.add('active');
-                const method = this.dataset.method;
 
-                document.getElementById('donation-form').style.display = method === 'mpesa' ? 'block' : 'none';
-                document.getElementById('paystack-wizard').style.display = method === 'paystack' ? 'block' : 'none';
+                const panels = {
+                    mpesa: 'donation-form',
+                    card: 'paystack-wizard',
+                    paypal: 'paypal-panel',
+                };
 
-                if (method === 'paystack') {
+                Object.values(panels).forEach(id => {
+                    const panel = document.getElementById(id);
+                    if (panel) panel.style.display = 'none';
+                });
+
+                const target = document.getElementById(panels[this.dataset.method]);
+                if (target) target.style.display = 'block';
+
+                if (this.dataset.method === 'card') {
                     document.getElementById('step-amount').style.display = 'block';
                     document.getElementById('step-info').style.display = 'none';
                 }
@@ -691,14 +749,14 @@
         });
 
         // ===== Shared success state =====
-        function showSuccessState(receipt, amount) {
+        function showSuccessState(receipt, amount, currency = 'KES') {
             const card = document.getElementById('give-card');
             card.innerHTML = `
                 <div class="success-state">
                     <div class="success-icon">✓</div>
                     <h2 class="success-title">Thank you for your gift.</h2>
                     <p class="success-copy">
-                        Your donation of <strong>KES ${amount}</strong> will help HOCAN protect and
+                        Your donation of <strong>${currency} ${amount}</strong> will help HOCAN protect and
                         support girls and children affected by SGBV in Nakuru County.
                     </p>
                     <div class="success-receipt">
@@ -723,6 +781,146 @@
                     document.getElementById('status-banner').textContent = 'Payment was not completed. Please try again.';
                 }
             })();
+        @endif
+
+        @if($paypalEnabled ?? false)
+        // ===== PayPal =====
+        const PAYPAL = {
+            clientId: @json($paypalClientId),
+            currency: @json($paypalCurrency),
+            initializeUrl: "{{ route('paypal.initialize') }}",
+            captureUrl: "{{ route('paypal.capture') }}",
+            reference: null,
+        };
+
+        document.querySelectorAll('.pp-chip').forEach(chip => {
+            chip.addEventListener('click', function () {
+                document.getElementById('pp-amount-input').value = this.dataset.amount;
+                document.querySelectorAll('.pp-chip').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        function paypalStatus(message, tone) {
+            const box = document.getElementById('pp-status');
+            box.style.display = 'block';
+            box.style.background = tone === 'error' ? '#ffe8ed' : '#e4f5fb';
+            box.textContent = message;
+        }
+
+        // Loaded on demand: the SDK is only fetched once a donor reaches the tab.
+        function loadPayPalSdk() {
+            if (window.paypal) {
+                return Promise.resolve(window.paypal);
+            }
+
+            if (loadPayPalSdk.promise) {
+                return loadPayPalSdk.promise;
+            }
+
+            loadPayPalSdk.promise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://www.paypal.com/sdk/js'
+                    + '?client-id=' + encodeURIComponent(PAYPAL.clientId)
+                    + '&currency=' + encodeURIComponent(PAYPAL.currency)
+                    + '&intent=capture&components=buttons';
+                script.onload = () => resolve(window.paypal);
+                script.onerror = () => reject(new Error('PayPal SDK failed to load'));
+                document.head.appendChild(script);
+            });
+
+            return loadPayPalSdk.promise;
+        }
+
+        document.getElementById('pp-continue').addEventListener('click', async function () {
+            const amount = document.getElementById('pp-amount-input').value;
+
+            if (!amount || Number(amount) < 1) {
+                paypalStatus('Please enter an amount of at least 1 ' + PAYPAL.currency + '.', 'error');
+                return;
+            }
+
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = 'Loading PayPal...';
+
+            try {
+                const paypal = await loadPayPalSdk();
+                const container = document.getElementById('paypal-buttons');
+                container.innerHTML = '';
+                container.style.display = 'block';
+
+                paypal.Buttons({
+                    style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'donate' },
+                    createOrder: async () => {
+                        const formData = new FormData();
+                        formData.append('amount', document.getElementById('pp-amount-input').value);
+                        formData.append('name', document.getElementById('pp-name-input').value);
+                        formData.append('email', document.getElementById('pp-email-input').value);
+                        formData.append('purpose', document.getElementById('pp-purpose-input').value);
+                        formData.append('note', document.getElementById('pp-note-input').value);
+                        formData.append('frequency', document.getElementById('frequency-input').value);
+
+                        const res = await fetch(PAYPAL.initializeUrl, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                                'Accept': 'application/json',
+                            },
+                            body: formData,
+                        });
+
+                        const data = await res.json();
+
+                        if (!res.ok) {
+                            paypalStatus(data.message || 'We could not start the PayPal payment.', 'error');
+                            throw new Error(data.message || 'PayPal start failed');
+                        }
+
+                        PAYPAL.reference = data.reference;
+
+                        return data.id;
+                    },
+                    onApprove: async (data) => {
+                        paypalStatus('Confirming your payment...', 'info');
+
+                        const res = await fetch(PAYPAL.captureUrl, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ order_id: data.orderID, reference: PAYPAL.reference }),
+                        });
+
+                        const result = await res.json();
+
+                        if (!res.ok || result.status !== 'completed') {
+                            paypalStatus(result.message || 'PayPal did not confirm that payment.', 'error');
+                            return;
+                        }
+
+                        showSuccessState(
+                            result.receipt || result.reference,
+                            result.amount,
+                            result.currency || PAYPAL.currency
+                        );
+                    },
+                    onCancel: () => paypalStatus('Payment cancelled. You can try again when you are ready.', 'info'),
+                    onError: (error) => {
+                        console.error('PayPal error', error);
+                        paypalStatus('PayPal could not complete that payment. Please try again or use M-Pesa.', 'error');
+                    },
+                }).render('#paypal-buttons');
+
+                btn.style.display = 'none';
+            } catch (error) {
+                paypalStatus('PayPal could not be loaded. Please try again or use M-Pesa.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Continue with PayPal';
+            }
+        });
         @endif
     </script>
 @endsection

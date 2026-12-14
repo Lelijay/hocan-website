@@ -33,8 +33,11 @@ class SecurityHeaders
             "img-src 'self' data: https:",
             "font-src 'self' data:",
             "style-src 'self' 'unsafe-inline'",
-            "script-src 'self' 'unsafe-inline' https://js.paystack.co",
+            "script-src 'self' 'unsafe-inline' https://js.paystack.co https://www.paypal.com https://www.sandbox.paypal.com",
             "connect-src 'self' https:",
+            // PayPal renders its button and the approval popup in its own frames.
+            "frame-src https://www.paypal.com https://www.sandbox.paypal.com",
+            "form-action 'self' https://www.paypal.com https://www.sandbox.paypal.com",
             "object-src 'none'",
         ]));
 

@@ -31,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'mpesa/callback',
             'paystack/webhook',
-
+            'paypal/webhook',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

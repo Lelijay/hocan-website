@@ -5,6 +5,7 @@ use App\Http\Controllers\DonationController;
 use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\PayPalController;
 use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SitemapController;
@@ -52,7 +53,7 @@ Route::post('/newsletter', [NewsletterController::class, 'store'])
     ->name('newsletter.store');
 
 // Donations
-Route::view('/donations/donation-form', 'pages.donate')->name('donations.donation-form');
+Route::get('/donations/donation-form', [DonationController::class, 'create'])->name('donations.donation-form');
 Route::post('/donations/donation-form', [DonationController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('donations.store');
@@ -67,6 +68,18 @@ Route::get('/paystack/callback', [PaystackController::class, 'callback'])
 
 Route::post('/paystack/webhook', [PaystackController::class, 'webhook'])
     ->name('paystack.webhook');
+
+// Payment Gateways (PayPal)
+Route::post('/paypal/initialize', [PayPalController::class, 'initialize'])
+    ->middleware('throttle:6,1')
+    ->name('paypal.initialize');
+
+Route::post('/paypal/capture', [PayPalController::class, 'capture'])
+    ->middleware('throttle:10,1')
+    ->name('paypal.capture');
+
+Route::post('/paypal/webhook', [PayPalController::class, 'webhook'])
+    ->name('paypal.webhook');
 
 // Payment Gateways (Mpesa)
 Route::post('/mpesa/stkpush', [MpesaController::class, 'stkPush'])
