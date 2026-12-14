@@ -24,7 +24,7 @@
                     <div class="trust-badge-item">
                         <span class="trust-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                        </span> Instant M-Pesa, Card &amp; PayPal
+                        </span> Instant M-Pesa &amp; Card
                     </div>
                 </div>
             </div>
@@ -40,19 +40,29 @@
                     </div>
                     <p class="freq-note" id="freq-note">A single gift, processed now.</p>
 
+                    @php
+                        $paypalOn = $paypalEnabled ?? false;
+                        $cardOn = $paystackEnabled ?? false;
+                    @endphp
                     <div class="method-tabs">
-                        @if($paypalEnabled ?? false)
+                        @if($paypalOn)
                         <button type="button" class="method-tab active" data-method="paypal">
                             <span class="paypal-wordmark">Pay<span>Pal</span></span>
                         </button>
                         @endif
-                        <button type="button" class="method-tab {{ ($paypalEnabled ?? false) ? '' : 'active' }}" data-method="mpesa">
+                        @if($cardOn)
+                        <button type="button" class="method-tab {{ $paypalOn ? '' : 'active' }}" data-method="card">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                            Card
+                        </button>
+                        @endif
+                        <button type="button" class="method-tab {{ ($paypalOn || $cardOn) ? '' : 'active' }}" data-method="mpesa">
     <img src="{{ asset('images/mpesa.jpg') }}" alt="M-Pesa" class="method-logo">
 </button>
                     </div>
 
                     <!-- M-Pesa panel: STK form once Daraja is configured, Paybill how-to until then -->
-                    <div id="mpesa-panel" style="{{ ($paypalEnabled ?? false) ? 'display:none;' : '' }}">
+                    <div id="mpesa-panel" style="{{ ($paypalOn || $cardOn) ? 'display:none;' : '' }}">
                     @if($mpesaStkEnabled ?? false)
                     <form id="donation-form" class="give-form">
                         @csrf
@@ -114,6 +124,41 @@
                     </div>
                     @endif
                     </div>
+
+                    @if($cardOn)
+                    <!-- Card panel (Paystack hosted checkout) -->
+                    <div id="paystack-panel" style="{{ $paypalOn ? 'display:none;' : 'display:block;' }}">
+                        <label class="give-label">Amount (KES)</label>
+                        <div class="give-amount-row">
+                            <span class="give-currency">KES</span>
+                            <input type="number" id="ps-amount-input" class="give-amount-input" placeholder="0" min="10" step="1">
+                        </div>
+                        <div class="give-amount-quick">
+                            <button type="button" class="amount-chip ps-chip" data-amount="1000">1,000</button>
+                            <button type="button" class="amount-chip ps-chip" data-amount="2500">2,500</button>
+                            <button type="button" class="amount-chip ps-chip" data-amount="5000">5,000</button>
+                            <button type="button" class="amount-chip ps-chip" data-amount="10000">10,000</button>
+                        </div>
+
+                        <label class="give-label" style="margin-top: 20px;">Fund</label>
+                        <select id="ps-purpose-input" class="give-select">
+                            @foreach($funds as $fund)
+                                <option value="{{ $fund }}" @selected($loop->first)>{{ $fund }}</option>
+                            @endforeach
+                        </select>
+
+                        <div class="give-divider"></div>
+
+                        <label class="give-label">Your details</label>
+                        <input type="email" id="ps-email-input" class="give-input" placeholder="Email address (your receipt goes here)" required>
+                        <input type="text" id="ps-name-input" class="give-input" placeholder="Full name">
+                        <textarea id="ps-note-input" class="give-input" placeholder="Optional note" rows="2"></textarea>
+
+                        <div id="ps-status" class="give-status" style="display:none;"></div>
+                        <button type="button" class="button button-accent give-submit-btn" id="ps-donate-btn">Give by card</button>
+                        <p class="give-footnote">You'll be taken to Paystack's secure checkout to pay by card. Gifts are charged in KES.</p>
+                    </div>
+                    @endif
 
                                         @if($paypalEnabled ?? false)
                     <!-- PayPal panel -->
@@ -440,6 +485,11 @@
     padding: 8px 12px;
 }
 /* Container adjustments for both image tabs */
+.method-tab[data-method="mpesa"],
+.method-tab[data-method="card"] {
+    height: 48px;
+}
+
 .method-tab[data-method="mpesa"] {
     padding: 0;
     overflow: hidden; /* Clips the zoomed image within rounded corners */
@@ -530,6 +580,22 @@
     </style>
 
     <script>
+        // ===== Frequency chips =====
+        let frequency = 'one_time';
+        document.querySelectorAll('.freq-chip').forEach(chip => {
+            chip.addEventListener('click', function () {
+                frequency = this.dataset.frequency;
+                document.querySelectorAll('.freq-chip').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('freq-note').textContent = frequency === 'monthly'
+                    ? 'A monthly pledge. Our team will contact you to set up the standing order.'
+                    : 'A single gift, processed now.';
+                document.querySelectorAll('input[name="frequency"]').forEach(input => { input.value = frequency; });
+            });
+        });
+
+        const CSRF = document.querySelector('meta[name="csrf-token"]').content;
+
         // ===== Tab switching =====
         document.querySelectorAll('.method-tab').forEach(tab => {
             tab.addEventListener('click', function () {
@@ -538,6 +604,7 @@
 
                 const panels = {
                     paypal: 'paypal-panel',
+                    card: 'paystack-panel',
                     mpesa: 'mpesa-panel',
                 };
 
@@ -671,6 +738,96 @@
             });
         });
 
+        @if($cardOn)
+        // ===== Paystack card checkout =====
+        document.querySelectorAll('.ps-chip').forEach(chip => {
+            chip.addEventListener('click', function () {
+                document.getElementById('ps-amount-input').value = this.dataset.amount;
+                document.querySelectorAll('.ps-chip').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        function paystackStatus(message, tone) {
+            const box = document.getElementById('ps-status');
+            box.style.display = 'block';
+            box.style.background = tone === 'error' ? '#ffe8ed' : '#e4f5fb';
+            box.textContent = message;
+        }
+
+        document.getElementById('ps-donate-btn').addEventListener('click', async function () {
+            const amount = Number(document.getElementById('ps-amount-input').value || 0);
+            const email = document.getElementById('ps-email-input').value.trim();
+
+            if (!amount || amount < 10) {
+                paystackStatus('Please enter an amount of at least KES 10.', 'error');
+                return;
+            }
+
+            if (!email) {
+                paystackStatus('Please enter your email address so we can send your receipt.', 'error');
+                return;
+            }
+
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = 'Opening secure checkout...';
+            paystackStatus('Opening Paystack checkout...', 'info');
+
+            try {
+                const formData = new FormData();
+                formData.append('name', document.getElementById('ps-name-input').value);
+                formData.append('email', email);
+                formData.append('amount', amount);
+                formData.append('purpose', document.getElementById('ps-purpose-input').value);
+                formData.append('note', document.getElementById('ps-note-input').value);
+                formData.append('frequency', frequency);
+
+                const res = await fetch("{{ route('paystack.initialize') }}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': CSRF,
+                        'Accept': 'application/json',
+                    },
+                    body: formData,
+                });
+
+                const data = await res.json();
+
+                if (!res.ok || !data.authorization_url) {
+                    paystackStatus(data.message || 'We could not start the payment. Please try again.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Give by card';
+                    return;
+                }
+
+                // Hosted checkout on Paystack: the donor returns to
+                // /paystack/callback, which verifies and then sends them here
+                // with the result in session.
+                window.location.href = data.authorization_url;
+            } catch (err) {
+                paystackStatus('Network error. Please try again.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Give by card';
+            }
+        });
+
+        @if(session('paystack_result'))
+        (function () {
+            const result = @json(session('paystack_result'));
+
+            if (result.status === 'completed') {
+                showSuccessState(result.receipt || result.reference, result.amount, result.currency || 'KES');
+            } else {
+                const box = document.getElementById('status-banner');
+                box.style.display = 'block';
+                box.style.background = '#ffe8ed';
+                box.textContent = 'That card payment was not completed. Please try again or use M-Pesa.';
+            }
+        })();
+        @endif
+        @endif
+
         @if($paypalEnabled ?? false)
         // ===== PayPal =====
         const PAYPAL = {
@@ -744,7 +901,7 @@
                         const formData = new FormData();
                         formData.append('amount', document.getElementById('pp-amount-input').value);
                         formData.append('purpose', document.getElementById('pp-purpose-input').value);
-                        formData.append('frequency', document.getElementById('frequency-input').value);
+                        formData.append('frequency', frequency);
 
                         const res = await fetch(PAYPAL.initializeUrl, {
                             method: 'POST',

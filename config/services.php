@@ -49,11 +49,14 @@ return [
         ? 'https://api.safaricom.co.ke'
         : 'https://sandbox.safaricom.co.ke',
 ],
-'paystack' => [
-    'public_key' => env('PAYSTACK_PUBLIC_KEY'),
-    'secret_key' => env('PAYSTACK_SECRET_KEY'),
-    'callback_url' => env('PAYSTACK_CALLBACK_URL'),
-],
+    'paystack' => [
+        // Master switch for the Card tab: pausing the account does not mean
+        // removing its keys.
+        'enabled' => (bool) env('PAYSTACK_ENABLED', true),
+        'public_key' => env('PAYSTACK_PUBLIC_KEY'),
+        'secret_key' => env('PAYSTACK_SECRET_KEY'),
+        'callback_url' => env('PAYSTACK_CALLBACK_URL'),
+    ],
     'paypal' => [
         // The site has an account switch of its own: even with credentials in
         // place, setting PAYPAL_ENABLED=false hides the PayPal tab and refuses

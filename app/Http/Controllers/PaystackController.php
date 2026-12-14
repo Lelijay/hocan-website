@@ -17,6 +17,12 @@ class PaystackController extends Controller
      */
     public function initialize(Request $request): JsonResponse
     {
+        if (! $this->paystack->isEnabled()) {
+            return response()->json([
+                'message' => 'Card payments are not available at the moment. Please use M-Pesa.',
+            ], 503);
+        }
+
         $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150'],
@@ -102,8 +108,16 @@ class PaystackController extends Controller
             }
         }
 
+        // The donate page reads this to show the thank-you state (or an error)
+        // without a second round trip to the gateway.
         return redirect()->route('donations.donation-form')
-            ->with('paystack_donation_id', $donation->id);
+            ->with('paystack_result', [
+                'status' => $donation->status,
+                'receipt' => $donation->isCompleted() ? $donation->provider_reference : null,
+                'reference' => $donation->gateway_reference,
+                'amount' => $donation->amount,
+                'currency' => $donation->currency ?: 'KES',
+            ]);
     }
 
     /**

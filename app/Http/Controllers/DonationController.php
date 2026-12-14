@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Donation;
 use App\Services\PayPalService;
+use App\Services\PaystackService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,12 +27,13 @@ class DonationController extends Controller
     ];
 
     /**
-     * The donation page. PayPal only appears once its credentials are set, so a
-     * half-configured deployment never shows a button that cannot work.
+     * The donation page. A gateway only appears once its credentials are set,
+     * so a half-configured deployment never shows a button that cannot work.
      */
-    public function create(PayPalService $paypal): View
+    public function create(PayPalService $paypal, PaystackService $paystack): View
     {
         return view('pages.donate', [
+            'paystackEnabled' => $paystack->isEnabled(),
             'paypalEnabled' => $paypal->isEnabled(),
             'paypalClientId' => $paypal->clientId(),
             'paypalCurrency' => $paypal->currency(),

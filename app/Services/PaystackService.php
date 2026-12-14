@@ -12,17 +12,37 @@ class PaystackService
 
     public function __construct()
     {
-        $this->secretKey = config('services.paystack.secret_key');
+        $this->secretKey = (string) config('services.paystack.secret_key');
+    }
+
+    /**
+     * Both the public key (shown to the browser) and the secret key (server
+     * side) must be present before the Card tab can be offered.
+     */
+    public function isConfigured(): bool
+    {
+        return filled(config('services.paystack.public_key'))
+            && filled(config('services.paystack.secret_key'));
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->isConfigured() && (bool) config('services.paystack.enabled', true);
     }
 
     public function initializeTransaction(string $email, int $amountKobo, string $reference, array $metadata = []): array
     {
+        // Paystack calls this URL after checkout; default it to our callback
+        // route so a missing env line does not strand the donor on Paystack's
+        // own confirmation page.
+        $callbackUrl = config('services.paystack.callback_url') ?: route('paystack.callback');
+
         $response = Http::withToken($this->secretKey)
             ->post("{$this->baseUrl}/transaction/initialize", [
                 'email' => $email,
                 'amount' => $amountKobo, // Paystack uses the smallest currency unit
                 'reference' => $reference,
-                'callback_url' => config('services.paystack.callback_url'),
+                'callback_url' => $callbackUrl,
                 'currency' => 'KES',
                 'metadata' => $metadata,
             ]);

@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/hocanfavicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/hocan-logo.png') }}">
 <link rel="stylesheet" href="{{ asset('css/filament/filament/site.css') }}">    
@@ -164,8 +165,6 @@
         </div>
     </footer>
 
-    <script src="https://js.paystack.co/v1/inline.js"></script>
-    
     {{-- Stack for page-specific JS --}}
     @stack('scripts')
     <script>
