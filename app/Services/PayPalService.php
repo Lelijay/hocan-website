@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\PayPalUnavailable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -104,10 +105,25 @@ class PayPalService
             ]);
 
         if (! $response->successful()) {
+            $error = (array) $response->json();
+            $issue = (string) data_get($error, 'details.0.issue', '');
+            $debugId = (string) ($error['debug_id'] ?? '');
+
             Log::error('PayPal order creation failed', [
                 'status' => $response->status(),
+                'issue' => $issue,
+                'debug_id' => $debugId,
                 'body' => substr($response->body(), 0, 800),
             ]);
+
+            // The account itself is limited (verification, documents, receiving
+            // limits). Nothing about the donor's card is wrong, so say so.
+            if ($issue === 'PAYEE_ACCOUNT_RESTRICTED' || $issue === 'PAYEE_ACCOUNT_LOCKED') {
+                throw new PayPalUnavailable(
+                    'PayPal is not accepting donations right now. Please use M-Pesa, or try again later.',
+                    'PAYEE_ACCOUNT_RESTRICTED: '.$debugId
+                );
+            }
 
             throw new \RuntimeException('Unable to start the PayPal payment.');
         }
@@ -132,11 +148,22 @@ class PayPalService
             ->post($this->baseUrl.'/v2/checkout/orders/'.rawurlencode($orderId).'/capture');
 
         if (! $response->successful()) {
+            $error = (array) $response->json();
+            $issue = (string) data_get($error, 'details.0.issue', '');
+
             Log::error('PayPal capture failed', [
                 'order' => $orderId,
                 'status' => $response->status(),
+                'issue' => $issue,
                 'body' => substr($response->body(), 0, 800),
             ]);
+
+            if ($issue === 'PAYEE_ACCOUNT_RESTRICTED' || $issue === 'PAYEE_ACCOUNT_LOCKED') {
+                throw new PayPalUnavailable(
+                    'PayPal is not accepting donations right now. Please use M-Pesa, or try again later.',
+                    'PAYEE_ACCOUNT_RESTRICTED at capture'
+                );
+            }
 
             throw new \RuntimeException('PayPal did not confirm the payment.');
         }

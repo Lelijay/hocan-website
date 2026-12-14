@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\PayPalUnavailable;
 use App\Models\Donation;
 use App\Services\PayPalService;
 use Illuminate\Http\JsonResponse;
@@ -69,6 +70,11 @@ class PayPalController extends Controller
                 number_format((float) $donation->amount, 2, '.', ''),
                 'Donation to HOCAN - '.($donation->purpose ?: 'where it is needed most')
             );
+        } catch (PayPalUnavailable $e) {
+            // The merchant account cannot receive payments: not the donor's fault.
+            $donation->markFailed($e->getMessage());
+
+            return response()->json(['message' => $e->donorMessage], 503);
         } catch (\Throwable $e) {
             $donation->markFailed($e->getMessage());
 
@@ -127,6 +133,12 @@ class PayPalController extends Controller
 
         try {
             $capture = $this->paypal->captureOrder($validated['order_id']);
+        } catch (PayPalUnavailable $e) {
+            Log::warning('PayPal capture refused: account restricted', [
+                'reference' => $donation->gateway_reference,
+            ]);
+
+            return response()->json(['message' => $e->donorMessage], 503);
         } catch (\Throwable $e) {
             Log::warning('PayPal capture failed', [
                 'reference' => $donation->gateway_reference,

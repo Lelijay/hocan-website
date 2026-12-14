@@ -105,6 +105,30 @@ class PayPalDonationTest extends TestCase
             && $request['intent'] === 'CAPTURE');
     }
 
+    public function test_a_restricted_merchant_account_is_reported_to_the_donor(): void
+    {
+        $this->fakePayPal([
+            'api-m.sandbox.paypal.com/v2/checkout/orders' => Http::response([
+                'name' => 'UNPROCESSABLE_ENTITY',
+                'debug_id' => 'debug-123',
+                'message' => 'The requested action could not be performed.',
+                'details' => [[
+                    'issue' => 'PAYEE_ACCOUNT_RESTRICTED',
+                    'description' => 'The merchant account is restricted.',
+                ]],
+            ], 422),
+        ]);
+
+        $response = $this->postJson('/paypal/initialize', ['amount' => 10]);
+
+        $response->assertStatus(503);
+        $this->assertStringContainsString('not accepting donations', (string) $response->json('message'));
+
+        $donation = Donation::firstOrFail();
+        $this->assertSame(Donation::STATUS_FAILED, $donation->status);
+        $this->assertNull($donation->provider_reference);
+    }
+
     public function test_monthly_giving_is_refused_for_paypal(): void
     {
         $this->fakePayPal();
