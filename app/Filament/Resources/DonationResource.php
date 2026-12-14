@@ -92,6 +92,7 @@ class DonationResource extends Resource
                     ->options([
                         'mpesa' => 'M-Pesa',
                         'paystack' => 'Paystack',
+                        'paypal' => 'PayPal',
                     ]),
             ])
             ->defaultSort('created_at', 'desc');
