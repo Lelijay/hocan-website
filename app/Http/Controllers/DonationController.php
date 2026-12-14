@@ -21,6 +21,7 @@ class DonationController extends Controller
             'paypalEnabled' => $paypal->isConfigured(),
             'paypalClientId' => $paypal->clientId(),
             'paypalCurrency' => $paypal->currency(),
+            'paypalSymbol' => config('services.paypal.symbol', '$'),
         ]);
     }
 

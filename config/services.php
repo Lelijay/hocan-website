@@ -64,5 +64,7 @@ return [
         'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
         // PayPal does not support KES, so orders are charged in USD.
         'currency' => env('PAYPAL_CURRENCY', 'USD'),
+        // Only what the donor sees next to the amount input.
+        'symbol' => env('PAYPAL_SYMBOL', '$'),
     ],
 ];

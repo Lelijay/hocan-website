@@ -17,10 +17,14 @@
                 
                 <div class="give-trust-badges">
                     <div class="trust-badge-item">
-                        <span class="trust-icon">🔒</span> Secure Payment
+                        <span class="trust-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </span> Secure Payment
                     </div>
                     <div class="trust-badge-item">
-                        <span class="trust-icon">⚡</span> Instant M-Pesa & Card
+                        <span class="trust-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                        </span> Instant M-Pesa, Card &amp; PayPal
                     </div>
                 </div>
             </div>
@@ -37,21 +41,18 @@
                     <p class="freq-note" id="freq-note">A single gift, processed now.</p>
 
                     <div class="method-tabs">
-                        <button type="button" class="method-tab active" data-method="mpesa">
-    <img src="{{ asset('images/mpesa.jpg') }}" alt="M-Pesa" class="method-logo">
-</button>
-                        <button type="button" class="method-tab" data-method="card">
-    <img src="{{ asset('images/card2.jpg') }}" alt="Card / Bank" class="method-logo">
-</button>
                         @if($paypalEnabled ?? false)
-                        <button type="button" class="method-tab" data-method="paypal">
+                        <button type="button" class="method-tab active" data-method="paypal">
                             <span class="paypal-wordmark">Pay<span>Pal</span></span>
                         </button>
                         @endif
+                        <button type="button" class="method-tab {{ ($paypalEnabled ?? false) ? '' : 'active' }}" data-method="mpesa">
+    <img src="{{ asset('images/mpesa.jpg') }}" alt="M-Pesa" class="method-logo">
+</button>
                     </div>
 
                     <!-- M-Pesa form -->
-                    <form id="donation-form" class="give-form">
+                    <form id="donation-form" class="give-form" style="{{ ($paypalEnabled ?? false) ? 'display:none;' : '' }}">
                         @csrf
                         <input type="hidden" name="frequency" id="frequency-input" value="one_time">
                         <label class="give-label">Amount (KES)</label>
@@ -87,61 +88,12 @@
                         <p class="give-footnote">You'll receive an M-Pesa prompt on your phone to complete this gift.</p>
                     </form>
 
-                    <!-- Paystack wizard -->
-                    <div id="paystack-wizard" style="display:none;">
-                        <div class="wizard-step" id="step-amount">
-                            <h3 class="wizard-title">Choose Amount</h3>
-                            <p class="wizard-copy">How much would you like to donate?</p>
-
-                            <div class="give-amount-row">
-                                <span class="give-currency">KES</span>
-                                <input type="number" id="ps-amount-input" class="give-amount-input" placeholder="0" min="10">
-                            </div>
-
-                            <div class="give-amount-quick">
-                                <button type="button" class="amount-chip ps-chip" data-amount="1000">1,000</button>
-                                <button type="button" class="amount-chip ps-chip" data-amount="2500">2,500</button>
-                                <button type="button" class="amount-chip ps-chip" data-amount="5000">5,000</button>
-                                <button type="button" class="amount-chip ps-chip" data-amount="10000">10,000</button>
-                            </div>
-
-                            <button type="button" class="button button-accent give-submit-btn" id="to-step-info">Continue →</button>
-                        </div>
-
-                        <div class="wizard-step" id="step-info" style="display:none;">
-                            <button type="button" class="wizard-back" id="back-to-amount">← Back</button>
-                            <h3 class="wizard-title">Add Your Information</h3>
-                            <p class="wizard-copy">We'll never share this information with anyone.</p>
-
-                            <input type="text" id="ps-name-input" class="give-input" placeholder="Full name">
-                            <input type="email" id="ps-email-input" class="give-input" placeholder="Email address *" required>
-                            <select id="ps-purpose-input" class="give-select">
-                                <option value="Where it is needed most" selected>Where it is needed most</option>
-                                <option>Emergency shelter</option>
-                                <option>Education support</option>
-                                <option>SGBV Rescue Centre</option>
-                                <option>Community outreach</option>
-                            </select>
-                            <textarea id="ps-note-input" class="give-input" placeholder="Optional note" rows="2"></textarea>
-
-                            <div class="wizard-summary">
-                                <div class="wizard-summary-row">
-                                    <span>Payment Amount</span>
-                                    <strong id="summary-amount">KES 0</strong>
-                                </div>
-                            </div>
-
-                            <button type="button" class="button button-accent give-submit-btn" id="ps-donate-btn">Donate Now →</button>
-                            <p class="give-footnote">You'll be securely redirected to enter your card details.</p>
-                        </div>
-                    </div>
-
-                    @if($paypalEnabled ?? false)
+                                        @if($paypalEnabled ?? false)
                     <!-- PayPal panel -->
-                    <div id="paypal-panel" style="display:none;">
-                        <label class="give-label">Amount ({{ $paypalCurrency }})</label>
+                    <div id="paypal-panel" style="{{ ($paypalEnabled ?? false) ? 'display:block;' : 'display:none;' }}">
+                        <label class="give-label">Amount</label>
                         <div class="give-amount-row">
-                            <span class="give-currency">{{ $paypalCurrency }}</span>
+                            <span class="give-currency">{{ $paypalSymbol }}</span>
                             <input type="number" id="pp-amount-input" class="give-amount-input" placeholder="0" min="1" step="1">
                         </div>
                         <div class="give-amount-quick">
@@ -160,13 +112,6 @@
                             <option>SGBV Rescue Centre</option>
                             <option>Community outreach</option>
                         </select>
-
-                        <div class="give-divider"></div>
-
-                        <label class="give-label">Your details</label>
-                        <input type="text" id="pp-name-input" class="give-input" placeholder="Full name (optional)">
-                        <input type="email" id="pp-email-input" class="give-input" placeholder="Email address (optional)">
-                        <textarea id="pp-note-input" class="give-input" placeholder="Optional note" rows="2"></textarea>
 
                         <div id="pp-status" class="give-status" style="display:none;"></div>
                         <button type="button" class="button button-accent give-submit-btn" id="pp-continue">Continue with PayPal</button>
@@ -470,8 +415,7 @@
     padding: 8px 12px;
 }
 /* Container adjustments for both image tabs */
-.method-tab[data-method="mpesa"],
-.method-tab[data-method="card"] {
+.method-tab[data-method="mpesa"] {
     padding: 0;
     overflow: hidden; /* Clips the zoomed image within rounded corners */
     height: 48px;
@@ -479,25 +423,23 @@
 }
 
 /* Image behavior & smooth transition setup */
-.method-tab[data-method="mpesa"] .method-logo,
-.method-tab[data-method="card"] .method-logo {
+.method-tab[data-method="mpesa"] .method-logo {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Fills entire button area */
+    object-fit: contain; /* Keep the logo whole at any tab width */
+    background: #fff;
     display: block;
     border-radius: 6px;
     transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Smooth zoom effect on hover for both */
-.method-tab[data-method="mpesa"]:hover .method-logo,
-.method-tab[data-method="card"]:hover .method-logo {
+.method-tab[data-method="mpesa"]:hover .method-logo {
     transform: scale(1.08);
 }
 
 /* Slight press response on click */
-.method-tab[data-method="mpesa"]:active .method-logo,
-.method-tab[data-method="card"]:active .method-logo {
+.method-tab[data-method="mpesa"]:active .method-logo {
     transform: scale(1.02);
 }
 
@@ -539,6 +481,9 @@
         .paypal-wordmark { font-weight: 800; font-style: italic; font-size: 1.1rem; letter-spacing: -0.02em; color: #003087; }
         .paypal-wordmark span { color: #009cde; }
 
+        .trust-icon { display: inline-flex; align-items: center; }
+        .trust-icon svg { stroke: currentColor; }
+
         /* Responsive Breakpoints */
         @media (max-width: 992px) {
             .give-hero-container { grid-template-columns: 1fr; gap: 35px; }
@@ -551,28 +496,14 @@
 
     <script>
         // ===== Tab switching =====
-        document.querySelectorAll('.freq-chip').forEach(chip => {
-            chip.addEventListener('click', () => {
-                document.querySelectorAll('.freq-chip').forEach(c => c.classList.remove('active'));
-                chip.classList.add('active');
-
-                const value = chip.dataset.frequency;
-                document.getElementById('frequency-input').value = value;
-                document.getElementById('freq-note').textContent = value === 'monthly'
-                    ? 'A monthly pledge. Card gifts renew automatically; for M-Pesa our team will call you to set up a standing order.'
-                    : 'A single gift, processed now.';
-            });
-        });
-
         document.querySelectorAll('.method-tab').forEach(tab => {
             tab.addEventListener('click', function () {
                 document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
                 this.classList.add('active');
 
                 const panels = {
-                    mpesa: 'donation-form',
-                    card: 'paystack-wizard',
                     paypal: 'paypal-panel',
+                    mpesa: 'donation-form',
                 };
 
                 Object.values(panels).forEach(id => {
@@ -582,11 +513,6 @@
 
                 const target = document.getElementById(panels[this.dataset.method]);
                 if (target) target.style.display = 'block';
-
-                if (this.dataset.method === 'card') {
-                    document.getElementById('step-amount').style.display = 'block';
-                    document.getElementById('step-info').style.display = 'none';
-                }
             });
         });
 
@@ -670,84 +596,6 @@
             }, 3000);
         }
 
-        // ===== Paystack wizard =====
-        document.querySelectorAll('.ps-chip').forEach(chip => {
-            chip.addEventListener('click', function () {
-                document.getElementById('ps-amount-input').value = this.dataset.amount;
-                document.querySelectorAll('.ps-chip').forEach(c => c.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-
-        document.getElementById('to-step-info').addEventListener('click', function () {
-            const amount = document.getElementById('ps-amount-input').value;
-            if (!amount || amount < 10) {
-                alert('Please enter an amount of at least KES 10.');
-                return;
-            }
-            document.getElementById('summary-amount').textContent = `KES ${Number(amount).toLocaleString()}`;
-            document.getElementById('step-amount').style.display = 'none';
-            document.getElementById('step-info').style.display = 'block';
-        });
-
-        document.getElementById('back-to-amount').addEventListener('click', function () {
-            document.getElementById('step-info').style.display = 'none';
-            document.getElementById('step-amount').style.display = 'block';
-        });
-
-        document.getElementById('ps-donate-btn').addEventListener('click', async function () {
-            const amount = document.getElementById('ps-amount-input').value;
-            const email = document.getElementById('ps-email-input').value;
-            const name = document.getElementById('ps-name-input').value;
-            const purpose = document.getElementById('ps-purpose-input').value;
-            const note = document.getElementById('ps-note-input').value;
-
-            if (!email) {
-                alert('Please enter your email address.');
-                return;
-            }
-
-            const btn = this;
-            btn.disabled = true;
-            btn.textContent = 'Preparing secure checkout...';
-
-            try {
-                const formData = new FormData();
-                formData.append('name', name);
-                formData.append('email', email);
-                formData.append('amount', amount);
-                formData.append('purpose', purpose);
-                formData.append('note', note);
-                formData.append('frequency', document.getElementById('frequency-input').value);
-
-                const res = await fetch("{{ route('paystack.initialize') }}", {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
-                        'Accept': 'application/json',
-                        'ngrok-skip-browser-warning': 'true',
-                    },
-                    body: formData,
-                });
-
-                const data = await res.json();
-
-                if (!res.ok) {
-                    alert(data.message || 'Something went wrong.');
-                    btn.disabled = false;
-                    btn.textContent = 'Donate Now →';
-                    return;
-                }
-
-                window.location.href = data.authorization_url;
-
-            } catch (err) {
-                alert('Network error. Please try again.');
-                btn.disabled = false;
-                btn.textContent = 'Donate Now →';
-            }
-        });
-
         // ===== Shared success state =====
         function showSuccessState(receipt, amount, currency = 'KES') {
             const card = document.getElementById('give-card');
@@ -767,21 +615,6 @@
                 </div>
             `;
         }
-
-        // ===== Paystack redirect return handling =====
-        @if(session('paystack_donation_id'))
-            (async () => {
-                const res = await fetch(`/mpesa/status/{{ session('paystack_donation_id') }}`);
-                const data = await res.json();
-                if (data.status === 'completed') {
-                    showSuccessState(data.mpesa_receipt, "{{ request('amount', '') }}");
-                } else {
-                    document.getElementById('status-banner').style.display = 'block';
-                    document.getElementById('status-banner').style.background = '#ffe8ed';
-                    document.getElementById('status-banner').textContent = 'Payment was not completed. Please try again.';
-                }
-            })();
-        @endif
 
         @if($paypalEnabled ?? false)
         // ===== PayPal =====
@@ -855,10 +688,7 @@
                     createOrder: async () => {
                         const formData = new FormData();
                         formData.append('amount', document.getElementById('pp-amount-input').value);
-                        formData.append('name', document.getElementById('pp-name-input').value);
-                        formData.append('email', document.getElementById('pp-email-input').value);
                         formData.append('purpose', document.getElementById('pp-purpose-input').value);
-                        formData.append('note', document.getElementById('pp-note-input').value);
                         formData.append('frequency', document.getElementById('frequency-input').value);
 
                         const res = await fetch(PAYPAL.initializeUrl, {
