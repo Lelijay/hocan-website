@@ -106,8 +106,8 @@ class MpesaController extends Controller
             return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
         }
 
-        // Safaricom retries the callback; never process the same one twice.
-        if ($donation->status === Donation::STATUS_COMPLETED) {
+        // Safaricom retries the callback; the first final result wins.
+        if ($donation->status === Donation::STATUS_COMPLETED || $donation->status === Donation::STATUS_FAILED) {
             return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Already processed']);
         }
 
