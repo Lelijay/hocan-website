@@ -36,6 +36,10 @@ return [
     ],
     'mpesa' => [
     'env' => env('MPESA_ENV', 'sandbox'),
+    // STK push is only offered to donors when production credentials exist,
+    // unless MPESA_STK_ENABLED overrides it (true/false). Sandbox shortcode
+    // 174379 moves no money, so it must never be shown as a live prompt.
+    'stk_enabled' => env('MPESA_STK_ENABLED'),
     'consumer_key' => env('MPESA_CONSUMER_KEY'),
     'consumer_secret' => env('MPESA_CONSUMER_SECRET'),
     'shortcode' => env('MPESA_SHORTCODE'),

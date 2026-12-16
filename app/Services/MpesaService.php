@@ -15,10 +15,43 @@ class MpesaService
 
     public function __construct()
     {
-        $this->baseUrl = config('services.mpesa.base_url');
-        $this->shortcode = config('services.mpesa.shortcode');
-        $this->passkey = config('services.mpesa.passkey');
-        $this->callbackUrl = config('services.mpesa.callback_url');
+        // These come from env and may be null before setup: cast so an
+        // unconfigured install can still render the donate page.
+        $this->baseUrl = (string) config('services.mpesa.base_url');
+        $this->shortcode = (string) config('services.mpesa.shortcode');
+        $this->passkey = (string) config('services.mpesa.passkey');
+        $this->callbackUrl = (string) config('services.mpesa.callback_url');
+    }
+
+    /**
+     * All four Daraja values are needed before an STK push can be attempted.
+     */
+    public function isConfigured(): bool
+    {
+        return filled(config('services.mpesa.consumer_key'))
+            && filled(config('services.mpesa.consumer_secret'))
+            && filled(config('services.mpesa.shortcode'))
+            && filled(config('services.mpesa.passkey'));
+    }
+
+    /**
+     * Sandbox shortcode 174379 moves no real money and only prompts whitelisted
+     * test numbers, so the STK form is offered to donors only in production
+     * unless MPESA_STK_ENABLED says otherwise.
+     */
+    public function isStkEnabled(): bool
+    {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        $flag = config('services.mpesa.stk_enabled');
+
+        if ($flag !== null && $flag !== '') {
+            return filter_var($flag, FILTER_VALIDATE_BOOL);
+        }
+
+        return config('services.mpesa.env') === 'production';
     }
 
     // Cache the OAuth token — it's valid ~1 hour, no need to fetch it every request

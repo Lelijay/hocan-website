@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Donation;
+use App\Services\MpesaService;
 use App\Services\PayPalService;
 use App\Services\PaystackService;
 use Illuminate\Contracts\View\View;
@@ -30,7 +31,7 @@ class DonationController extends Controller
      * The donation page. A gateway only appears once its credentials are set,
      * so a half-configured deployment never shows a button that cannot work.
      */
-    public function create(PayPalService $paypal, PaystackService $paystack): View
+    public function create(PayPalService $paypal, PaystackService $paystack, MpesaService $mpesa): View
     {
         return view('pages.donate', [
             'paystackEnabled' => $paystack->isEnabled(),
@@ -39,10 +40,9 @@ class DonationController extends Controller
             'paypalCurrency' => $paypal->currency(),
             'paypalSymbol' => config('services.paypal.symbol', '$'),
             'funds' => content_list('donate.funds.options', self::DEFAULT_FUNDS),
-            // The M-Pesa tab shows the STK form only when Daraja is wired up;
-            // until then it gives the Paybill instructions instead.
-            'mpesaStkEnabled' => filled(config('services.mpesa.consumer_key'))
-                && filled(config('services.mpesa.shortcode')),
+            // The STK form shows once Daraja is live (production credentials);
+            // the Paybill details are always displayed underneath it.
+            'mpesaStkEnabled' => $mpesa->isStkEnabled(),
             'mpesaPaybill' => content('donate.mpesa.paybill', '4009793'),
             'mpesaAccount' => content('donate.mpesa.account', 'HOCAN'),
         ]);

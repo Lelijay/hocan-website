@@ -17,6 +17,12 @@ class MpesaController extends Controller
      */
     public function stkPush(Request $request): JsonResponse
     {
+        if (! $this->mpesa->isStkEnabled()) {
+            return response()->json([
+                'message' => 'The M-Pesa prompt is not available right now. Please pay using the Paybill details on the page.',
+            ], 503);
+        }
+
         $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:120'],
             'email' => ['nullable', 'email', 'max:150'],
