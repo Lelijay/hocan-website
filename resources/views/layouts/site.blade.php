@@ -166,9 +166,13 @@
     </footer>
 
     {{-- Stack for page-specific JS --}}
+    <script src="{{ asset('vendor/lucide/lucide.min.js') }}" defer></script>
     @stack('scripts')
     <script>
 document.addEventListener('DOMContentLoaded', function () {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+    }
     const navToggle = document.querySelector('.nav-toggle');
     const navLinks = document.querySelector('.nav-links');
     const navGroups = document.querySelectorAll('.nav-group');

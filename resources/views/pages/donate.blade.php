@@ -17,14 +17,10 @@
                 
                 <div class="give-trust-badges">
                     <div class="trust-badge-item">
-                        <span class="trust-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        </span> Secure Payment
+                        <span class="trust-icon" aria-hidden="true"><i data-lucide="lock"></i></span> Secure Payment
                     </div>
                     <div class="trust-badge-item">
-                        <span class="trust-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                        </span> Instant M-Pesa &amp; Card
+                        <span class="trust-icon" aria-hidden="true"><i data-lucide="zap"></i></span> Instant M-Pesa &amp; Card
                     </div>
                 </div>
             </div>
@@ -183,35 +179,35 @@
             <h2 class="section-center-heading">How Your Support Works</h2>
             <div class="process-steps-grid">
                 <div class="process-step">
-                    <div class="step-icon-circle" data-icon="wallet">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                    <div class="step-icon-circle">
+                        <i data-lucide="wallet"></i>
                         <span class="step-num">1</span>
                     </div>
                     <h4>Choose Amount</h4>
                     <p>Select your contribution level or custom amount.</p>
                 </div>
-                <div class="step-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></div>
+                <div class="step-arrow" aria-hidden="true"><i data-lucide="arrow-right"></i></div>
                 <div class="process-step">
-                    <div class="step-icon-circle" data-icon="target">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    <div class="step-icon-circle">
+                        <i data-lucide="target"></i>
                         <span class="step-num">2</span>
                     </div>
                     <h4>Select Fund</h4>
                     <p>Direct your impact to emergency rescue or education.</p>
                 </div>
-                <div class="step-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></div>
+                <div class="step-arrow" aria-hidden="true"><i data-lucide="arrow-right"></i></div>
                 <div class="process-step">
-                    <div class="step-icon-circle" data-icon="zap">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <div class="step-icon-circle">
+                        <i data-lucide="zap"></i>
                         <span class="step-num">3</span>
                     </div>
                     <h4>Instant Transfer</h4>
                     <p>Complete seamlessly via M-Pesa or Card checkout.</p>
                 </div>
-                <div class="step-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></div>
+                <div class="step-arrow" aria-hidden="true"><i data-lucide="arrow-right"></i></div>
                 <div class="process-step">
-                    <div class="step-icon-circle" data-icon="heart">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                    <div class="step-icon-circle">
+                        <i data-lucide="heart"></i>
                         <span class="step-num">4</span>
                     </div>
                     <h4>Direct Impact</h4>
@@ -226,25 +222,25 @@
         <div class="section-inner">
             <div class="feature-grid">
                 <div class="feature-card card-pastel-purple">
-                    <div class="card-icon" data-icon="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg></div>
+                    <div class="card-icon"><i data-lucide="house"></i></div>
                     <div class="card-tag">Emergency Shelter</div>
                     <h3>Safe Refuge & Immediate Care</h3>
                     <p>Provides emergency lodging, healthcare, and psychological support for survivors of SGBV.</p>
                 </div>
                 <div class="feature-card card-pastel-green">
-                    <div class="card-icon" data-icon="graduation-cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+                    <div class="card-icon"><i data-lucide="graduation-cap"></i></div>
                     <div class="card-tag">Education Support</div>
                     <h3>Schooling & Skills Development</h3>
                     <p>Ensures vulnerable children remain in school with uniforms, tuition support, and learning material.</p>
                 </div>
                 <div class="feature-card card-pastel-green">
-                    <div class="card-icon" data-icon="heart-pulse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg></div>
+                    <div class="card-icon"><i data-lucide="heart-pulse"></i></div>
                     <div class="card-tag">Survivor Care</div>
                     <h3>Holistic Rehabilitation</h3>
                     <p>Long-term legal aid, trauma counseling, and reintegration programs for children in need.</p>
                 </div>
                 <div class="feature-card card-pastel-purple">
-                    <div class="card-icon" data-icon="megaphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></div>
+                    <div class="card-icon"><i data-lucide="megaphone"></i></div>
                     <div class="card-tag">Community Outreach</div>
                     <h3>Advocacy & Prevention</h3>
                     <p>Grassroots sensitization campaigns to eradicate violence and empower families in Nakuru.</p>
@@ -423,6 +419,12 @@
             /* 17px puts a 22px arrow at the 56px circle's centre line */
             align-self: flex-start;
             margin-top: 17px;
+        }
+
+        .step-arrow svg {
+            width: 22px;
+            height: 22px;
+            display: block;
         }
 
         /* Feature Cards 2x2 Grid */
@@ -613,7 +615,7 @@
         .paypal-wordmark span { color: #009cde; }
 
         .trust-icon { display: inline-flex; align-items: center; }
-        .trust-icon svg { stroke: currentColor; }
+        .trust-icon svg { width: 14px; height: 14px; stroke: currentColor; }
 
         /* Paybill how-to (used while Daraja STK is not configured) */
         .paybill-card { background: #f6fbf7; border: 1px solid #cfe8d5; border-radius: 12px; padding: 20px; }
