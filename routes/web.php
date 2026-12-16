@@ -28,10 +28,6 @@ Route::get('/', function () {
 
     return view('welcome', compact('latestNews'));
 });
-Route::get('/run-migrate', function () {
-    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-    return 'Database migrated successfully!';
-});
 
 // About
 Route::view('/about', 'pages.about');
