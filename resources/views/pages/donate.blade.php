@@ -96,6 +96,9 @@
 
                         <button class="button button-accent give-submit-btn" type="submit" id="donate-btn">Donate via M-Pesa</button>
                         <p class="give-footnote">You'll receive an M-Pesa prompt on your phone to complete this gift.</p>
+                        @if((config('services.mpesa.env') ?? 'sandbox') !== 'production')
+                        <p class="give-footnote give-test-note">Testing in progress: prompts currently reach Safaricom test numbers only. If no prompt arrives on your phone, please use the Paybill details below.</p>
+                        @endif
                     </form>
 
                     <div class="give-divider"></div>

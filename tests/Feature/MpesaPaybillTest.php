@@ -80,6 +80,7 @@ class MpesaPaybillTest extends TestCase
         $response->assertSee('4009793');
         $response->assertSee('>HOCAN<', false);
         $response->assertSee('Or pay directly');
+        $response->assertDontSee('Testing in progress');
 
         // The form comes before the paybill card in the markup.
         $html = $response->getContent();
@@ -98,7 +99,8 @@ class MpesaPaybillTest extends TestCase
         $this->get('/donations/donation-form')
             ->assertOk()
             ->assertSee('Donate via M-Pesa')
-            ->assertSee('4009793');
+            ->assertSee('4009793')
+            ->assertSee('Testing in progress');
     }
 
     public function test_the_paybill_and_account_can_be_changed_from_page_text(): void
