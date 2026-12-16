@@ -183,25 +183,37 @@
             <h2 class="section-center-heading">How Your Support Works</h2>
             <div class="process-steps-grid">
                 <div class="process-step">
-                    <div class="step-icon-circle">1</div>
+                    <div class="step-icon-circle" data-icon="wallet">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                        <span class="step-num">1</span>
+                    </div>
                     <h4>Choose Amount</h4>
                     <p>Select your contribution level or custom amount.</p>
                 </div>
-                <div class="step-arrow">→</div>
+                <div class="step-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></div>
                 <div class="process-step">
-                    <div class="step-icon-circle">2</div>
+                    <div class="step-icon-circle" data-icon="target">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        <span class="step-num">2</span>
+                    </div>
                     <h4>Select Fund</h4>
                     <p>Direct your impact to emergency rescue or education.</p>
                 </div>
-                <div class="step-arrow">→</div>
+                <div class="step-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></div>
                 <div class="process-step">
-                    <div class="step-icon-circle">3</div>
+                    <div class="step-icon-circle" data-icon="zap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span class="step-num">3</span>
+                    </div>
                     <h4>Instant Transfer</h4>
                     <p>Complete seamlessly via M-Pesa or Card checkout.</p>
                 </div>
-                <div class="step-arrow">→</div>
+                <div class="step-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></div>
                 <div class="process-step">
-                    <div class="step-icon-circle">4</div>
+                    <div class="step-icon-circle" data-icon="heart">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                        <span class="step-num">4</span>
+                    </div>
                     <h4>Direct Impact</h4>
                     <p>Funds immediately support shelter and survivor care.</p>
                 </div>
@@ -214,21 +226,25 @@
         <div class="section-inner">
             <div class="feature-grid">
                 <div class="feature-card card-pastel-purple">
+                    <div class="card-icon" data-icon="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg></div>
                     <div class="card-tag">Emergency Shelter</div>
                     <h3>Safe Refuge & Immediate Care</h3>
                     <p>Provides emergency lodging, healthcare, and psychological support for survivors of SGBV.</p>
                 </div>
                 <div class="feature-card card-pastel-green">
+                    <div class="card-icon" data-icon="graduation-cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
                     <div class="card-tag">Education Support</div>
                     <h3>Schooling & Skills Development</h3>
                     <p>Ensures vulnerable children remain in school with uniforms, tuition support, and learning material.</p>
                 </div>
                 <div class="feature-card card-pastel-green">
+                    <div class="card-icon" data-icon="heart-pulse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg></div>
                     <div class="card-tag">Survivor Care</div>
                     <h3>Holistic Rehabilitation</h3>
                     <p>Long-term legal aid, trauma counseling, and reintegration programs for children in need.</p>
                 </div>
                 <div class="feature-card card-pastel-purple">
+                    <div class="card-icon" data-icon="megaphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></div>
                     <div class="card-tag">Community Outreach</div>
                     <h3>Advocacy & Prevention</h3>
                     <p>Grassroots sensitization campaigns to eradicate violence and empower families in Nakuru.</p>
@@ -349,17 +365,40 @@
         }
 
         .step-icon-circle {
-            width: 50px;
-            height: 50px;
-            background: #10b981;
-            color: white;
+            position: relative;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 800;
-            font-size: 1.2rem;
             margin: 0 auto 16px;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .step-icon-circle svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .step-num {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #047857;
+            border: 2px solid #d1fae5;
+            font-size: 0.72rem;
+            font-weight: 800;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .process-step h4 {
@@ -377,9 +416,13 @@
         }
 
         .step-arrow {
-            font-size: 1.5rem;
-            color: #d1d5db;
-            font-weight: 300;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            /* 17px puts a 22px arrow at the 56px circle's centre line */
+            align-self: flex-start;
+            margin-top: 17px;
         }
 
         /* Feature Cards 2x2 Grid */
@@ -397,6 +440,37 @@
             padding: 32px;
             border-radius: 14px;
             border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 30px rgba(17, 24, 39, 0.08);
+        }
+
+        .card-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .card-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .card-pastel-purple .card-icon {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .card-pastel-green .card-icon {
+            background: #d1fae5;
+            color: #047857;
         }
 
         .card-pastel-purple {
@@ -557,7 +631,7 @@
             .give-hero-container { grid-template-columns: 1fr; gap: 35px; }
             .give-hero-title { font-size: 2.2rem; }
             .process-steps-grid { flex-direction: column; gap: 20px; }
-            .step-arrow { transform: rotate(90deg); margin: 5px 0; }
+            .step-arrow { transform: rotate(90deg); margin: 5px 0; align-self: center; }
             .feature-grid { grid-template-columns: 1fr; }
         }
     </style>
