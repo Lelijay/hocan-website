@@ -69,6 +69,9 @@ class ContentBlockSeeder extends Seeder
             ['key' => 'about.ceo.quote', 'label' => 'About: CEO quotation', 'group' => 'About page', 'type' => 'textarea', 'value' => 'Every child deserves a voice, a safe place to grow, and an opportunity to thrive. Protecting their dignity isn’t just our mission—it is how we rebuild the future of our community.'],
             ['key' => 'about.ceo.name', 'label' => 'About: CEO name or title', 'group' => 'About page', 'type' => 'text', 'value' => 'Executive Director & CEO'],
             ['key' => 'about.ceo.org', 'label' => 'About: CEO organisation line', 'group' => 'About page', 'type' => 'text', 'value' => 'Hosanna Child Advocacy Network'],
+            ['key' => 'about.board.kicker', 'label' => 'About: Board section (small label)', 'group' => 'About page', 'type' => 'text', 'value' => 'Governance'],
+            ['key' => 'about.board.title', 'label' => 'About: Board section heading', 'group' => 'About page', 'type' => 'text', 'value' => 'Board of Directors'],
+            ['key' => 'about.board.intro', 'label' => 'About: Board introduction (optional)', 'group' => 'About page', 'type' => 'textarea', 'value' => ''],
 
             // ---------------- Contact page ----------------
             ['key' => 'contact.hero.title', 'label' => 'Contact: page heading', 'group' => 'Contact page', 'type' => 'text', 'value' => 'Contact us and together let’s make a difference.'],

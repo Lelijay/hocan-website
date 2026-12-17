@@ -90,4 +90,81 @@
         </div>
     </div>
 </section>
+
+    @php
+        $boardMembers = \Illuminate\Support\Facades\Schema::hasTable('board_members')
+            ? \App\Models\BoardMember::query()->published()->ordered()->get()
+            : collect();
+        $boardIntro = content('about.board.intro', '');
+    @endphp
+
+    @if($boardMembers->isNotEmpty())
+    <section id="board" class="board-section">
+        <div class="section-inner">
+            <div class="section-kicker">{{ content('about.board.kicker', 'Governance') }}</div>
+            <h2 class="section-title">{{ content('about.board.title', 'Board of Directors') }}</h2>
+            @if($boardIntro !== '')
+                <p class="board-intro">{{ $boardIntro }}</p>
+            @endif
+
+            <div class="board-grid">
+                @foreach($boardMembers as $member)
+                    <article class="board-card">
+                        <div class="board-photo">
+                            @if($member->photoUrl())
+                                <img src="{{ $member->photoUrl() }}" alt="{{ $member->name }}, {{ $member->role }}" loading="lazy" decoding="async" width="232" height="232">
+                            @else
+                                <span class="board-initials" aria-hidden="true">{{ $member->initials() }}</span>
+                            @endif
+                        </div>
+                        <h3 class="board-name">{{ $member->name }}</h3>
+                        <p class="board-role">{{ $member->role }}</p>
+                        @if(filled($member->bio))
+                            <p class="board-bio">{{ $member->bio }}</p>
+                        @endif
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .board-section { background: var(--paper); }
+        .board-intro { margin: 16px 0 0; max-width: 720px; color: var(--muted); line-height: 1.7; }
+        .board-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin-top: 34px; }
+        .board-card {
+            background: var(--soft);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 26px 20px 22px;
+            text-align: center;
+            transition: transform 0.2s cubic-bezier(.2,.8,.2,1), box-shadow 0.2s ease;
+        }
+        .board-card:hover { transform: translateY(-3px); box-shadow: 0 14px 26px rgba(36, 16, 68, 0.10); }
+        .board-photo {
+            width: 116px;
+            height: 116px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--purple-700), var(--purple-950));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 18px rgba(36, 16, 68, 0.18);
+        }
+        .board-photo img { width: 100%; height: 100%; object-fit: cover; }
+        .board-initials { color: #ffffff; font-weight: 800; font-size: 1.7rem; letter-spacing: 0.03em; }
+        .board-name { margin: 0 0 4px; font-size: 1.06rem; font-weight: 800; color: var(--purple-950); line-height: 1.25; }
+        .board-role { margin: 0; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--red-600); }
+        .board-bio { margin: 10px 0 0; font-size: 0.88rem; line-height: 1.55; color: var(--muted); }
+        @media (max-width: 1024px) { .board-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 760px) { .board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 460px) { .board-grid { grid-template-columns: 1fr; } .board-card { padding: 22px 18px; } }
+        @media (prefers-reduced-motion: reduce) {
+            .board-card { transition: none; }
+            .board-card:hover { transform: none; box-shadow: none; }
+        }
+    </style>
+    @endif
 @endsection
