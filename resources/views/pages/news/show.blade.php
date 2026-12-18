@@ -19,7 +19,7 @@
 
     @if(($galleryCount ?? 0) > 0)
         <div class="news-gallery-cta">
-            <a class="button button-accent news-gallery-cta-btn" href="{{ route('news.gallery', $news->slug) }}">
+            <a class="button button-dark news-gallery-cta-btn" href="{{ route('news.gallery', $news->slug) }}">
                 <i data-lucide="images" aria-hidden="true"></i>
                 <span>View gallery ({{ $galleryCount }})</span>
             </a>
@@ -30,7 +30,7 @@
 
 <style>
     .news-gallery-cta { display: flex; justify-content: center; margin-top: 22px; }
-    .news-gallery-cta-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 26px; }
+    .news-gallery-cta-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 26px; width: auto; }
     .news-gallery-cta-btn svg { width: 18px; height: 18px; flex: none; }
 </style>
 @endsection
