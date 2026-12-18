@@ -34,6 +34,12 @@
                         <div>
 <span class="date"><time datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->format('d M Y') }}</time></span>
                             <h2 style="margin: 8px 0 10px; color: var(--purple-950);">{{ $post->title }}</h2>
+                            @if(($post->gallery_count ?? 0) > 0)
+                                <p class="news-gallery-badge">
+                                    <i data-lucide="images" aria-hidden="true"></i>
+                                    {{ $post->gallery_count }} {{ \Illuminate\Support\Str::plural('photo', $post->gallery_count) }} in gallery
+                                </p>
+                            @endif
                             <p class="section-copy" style="margin: 0;">{{ Str::limit(strip_tags($post->content), 150) }}</p>
                             <a class="button button-soft" style="margin-top: 16px;" href="{{ route('news.show', $post->slug) }}">Read More</a>
                         </div>
@@ -49,4 +55,9 @@
             </div>
         </div>
     </section>
+
+    <style>
+        .news-gallery-badge { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 5px 12px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); color: var(--purple-850); font-size: 0.78rem; font-weight: 700; }
+        .news-gallery-badge svg { width: 14px; height: 14px; flex: none; }
+    </style>
 @endsection

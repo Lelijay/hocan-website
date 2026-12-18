@@ -100,7 +100,9 @@ class NewsResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            \App\Filament\Resources\News\RelationManagers\GalleryImagesRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

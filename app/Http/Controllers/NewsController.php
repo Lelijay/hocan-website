@@ -13,7 +13,8 @@ class NewsController extends Controller
     {
         $year = $request->integer('year');
 
-        $news = News::where('published_at', '<=', now())
+        $news = News::withCount(['galleryImages as gallery_count' => fn ($query) => $query->where('is_published', true)])
+                    ->where('published_at', '<=', now())
                     ->when($year, fn ($query) => $query->whereYear('published_at', $year))
                     ->orderBy('published_at', 'desc')
                     ->paginate(9)
@@ -38,6 +39,26 @@ class NewsController extends Controller
                     ->where('published_at', '<=', now())
                     ->firstOrFail();
 
-        return view('pages.news.show', compact('news'));
+        $galleryCount = $news->galleryImages()->published()->count();
+
+        return view('pages.news.show', compact('news', 'galleryCount'));
+    }
+
+    // The gallery page: the news article on top, its photo gallery below,
+    // exactly like a social post with photos. An empty gallery goes back to
+    // the article.
+    public function gallery(string $slug): View|\Illuminate\Http\RedirectResponse
+    {
+        $news = News::where('slug', $slug)
+                    ->where('published_at', '<=', now())
+                    ->firstOrFail();
+
+        $photos = $news->galleryImages()->published()->ordered()->get();
+
+        if ($photos->isEmpty()) {
+            return redirect()->route('news.show', $news->slug);
+        }
+
+        return view('pages.news.gallery', compact('news', 'photos'));
     }
 }

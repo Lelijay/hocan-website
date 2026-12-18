@@ -83,6 +83,11 @@ class ContentBlockSeeder extends Seeder
             ['key' => 'donate.funds.options', 'label' => 'Donate: fund list (one per line)', 'group' => 'Donation page', 'type' => 'textarea', 'value' => "Where it is needed most\nEmergency shelter\nEducation support\nSGBV Rescue Centre\nCommunity outreach"],
             ['key' => 'donate.mpesa.paybill', 'label' => 'Donate: M-Pesa Paybill number', 'group' => 'Donation page', 'type' => 'text', 'value' => '4009793'],
             ['key' => 'donate.mpesa.account', 'label' => 'Donate: M-Pesa Paybill account number', 'group' => 'Donation page', 'type' => 'text', 'value' => 'HOCAN'],
+
+            // ---------------- News gallery ----------------
+            ['key' => 'news.gallery.kicker', 'label' => 'News: gallery small label', 'group' => 'News page', 'type' => 'text', 'value' => 'Photo gallery'],
+            ['key' => 'news.gallery.title', 'label' => 'News: gallery heading', 'group' => 'News page', 'type' => 'text', 'value' => 'Gallery'],
+            ['key' => 'news.gallery.intro', 'label' => 'News: gallery introduction (optional)', 'group' => 'News page', 'type' => 'textarea', 'value' => ''],
         ];
     }
 }

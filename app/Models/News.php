@@ -20,4 +20,19 @@ class News extends Model
     protected $casts = [
         'published_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        // Deleting a story removes its gallery photos (and their files).
+        static::deleting(function (News $news) {
+            foreach ($news->galleryImages()->get() as $photo) {
+                $photo->delete();
+            }
+        });
+    }
+
+    public function galleryImages()
+    {
+        return $this->hasMany(GalleryImage::class);
+    }
 }

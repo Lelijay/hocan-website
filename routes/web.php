@@ -38,6 +38,7 @@ Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('pro
 
 // News Routes (Handled by NewsController)
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');
+Route::get('/news/{slug}/gallery', [NewsController::class, 'gallery'])->name('news.gallery');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 
 // Search engines: one sitemap of everything public
